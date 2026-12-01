@@ -65,6 +65,8 @@ The table name is the map key (no separate `name` field). `foreignKeys` is an em
 **Value types:** `length` is a JSON integer (only for `varchar`/`char`), `nullable`, `primary` and `autoincrement` are JSON booleans — never strings; the numbers and booleans in the template are examples.
 **Column required:** `name`, `type`, `nullable`. `length` required for `varchar`. `enumValues` (non-empty, no duplicates) for `type: enum`. `primary`/`autoincrement` only on PK. **Never write `phpType`** — the importer rejects a schema carrying it (hard load error, rule CUT3); the PHP type is derived from `type`.
 **`auto` marker (rule S23, Blocker):** optional, value `created` or `modified`, only on a `datetime`/`timestamp` column, each value at most once per table, never on a primary key, a unique column or an FK. The generated persist then stamps the column server-side in UTC (`created` on insert; `modified` on insert and on every change, also a child change of the root) — the column is name-independent and absent from the Command DTO. Mark the creation and last-change columns instead of relying on a database default; a datetime column named `updated_at` without the marker draws a suggestion.
+**`default` fits the column (rule S26, Blocker):** a whole number within the integer type (and `unsigned`), a number that fits `decimal(p,s)`, `true`/`false`/`0`/`1` on a bool, a real date/time, valid JSON, text within `length` (enum: one of `enumValues`; uuid: a valid UUID, not the nil UUID), written as the plain value without SQL quotes; `NULL` only on a nullable column; a database expression only `CURRENT_TIMESTAMP`, `CURRENT_DATE`, `CURRENT_TIME` or `NOW()` and only on a date/time column. `nextval(…)`, `0.5` on an int or text on a number column are refused.
+**Numbers below 2^53 (rule V-MODEL-NUMBER, Blocker):** every number in the model (`default`, `length`, `precision`, `scale`, numeric `enumValues`) must stay below 9007199254740992; a larger value cannot be read exactly — write it as text instead.
 **Index required:** `name`, `columns`, `type`. PK index = `PRIMARY`.
 **FKs empty:** use `{}` (matches real DB exports) or `[]`.
 
@@ -76,7 +78,7 @@ The `type` vocabulary is closed (the table below is the whole list); a token out
 |---|---|---|
 | integer / numeric | `int`, `integer`, `tinyint`, `smallint`, `mediumint`, `bigint`, `decimal`, `numeric`, `float`, `double`, `real` | `autoincrement: true` on PKs; `bigint` for row count > 2^31; `float`/`double`/`real` imprecise, avoid for currency; `decimal`/`numeric` take `precision: <int>` (total digits) + `scale: <int>`, **not** `length` |
 | string | `varchar`, `char`, `text`, `tinytext`, `mediumtext`, `longtext` | `varchar` needs `length` (common 36/50/100/255); `text` family no `length` |
-| bool | `bool`, `boolean` | flags |
+| bool | `bool`, `boolean` | every yes/no flag (`active`, `locked`, `isDefault` …) — never `tinyint`/`int` holding 0/1: Jardis creates the right column per database (PostgreSQL `BOOLEAN`, MySQL/MariaDB `TINYINT(1)`, SQLite `INTEGER`) and a PHP `bool`; an int flag stays a number in PHP |
 | date / time | `date`, `time`, `datetime`, `timestamp` | `date` = calendar date without time/TZ; `time` = time of day without date/TZ; `datetime` = point in time without TZ binding; `timestamp` = TZ-bound instant |
 | json | `json` | semi-structured payloads, use sparingly |
 | binary | `blob`, `binary`, `varbinary` | |
