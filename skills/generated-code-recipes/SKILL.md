@@ -12,7 +12,7 @@ This skill is an index; the detail lives in `reference/`, one leaf per topic. Re
 
 ## Triggers
 
-Phase-3 recipes and troubleshooting for Designer-generated code — Event announce from an Event ◇ node and transport in `App/**` delivery code (Kafka/RabbitMQ/Redis/HTTP-webhook), validating a domain concept with a Closure, a call to another system — read or write, also another Jardis domain — through an External-Call node (Domain Service at `{BC}/Service/`: kernel `http()`, `DecodeAnswer`, `MapExternalResponse`), mail from a hand body (`mail()`), new aggregate op vs. new Process, Response shapes per operation, bulk read list→ids→`get{Agg}ByIds` (or, with a unique key, list→keys→`get{Agg}By{PluralKey}`), sub-process node, cross-BC write within the own domain (DTO-translation → foreign door → response-mapping), guard a Command with a business Rule (Rules-Layer), write a computed field from a process node (`Set{Entity}Computed`), cross-BC read only through the doors of the foreign BC (`{Agg}Read`, from a Cross-BC-Call node and its Service; writes through its doors), typed Process inputs (date/datetime/time/decimal/uuid/`valueList`, strict date gate), the Process answer (end-node `gives`), the process transaction bracket (default on, 4xx rollback, events only after commit, `runInTransaction: false` opt-out), Invariant as state (uniqueness via a first-writing gatekeeper node + CAS-UPDATE instead of check-then-act), troubleshooting table (ClassVersion misses, hermetic-tree edits lost, routing-safety, Rule-merge/422 pitfalls).
+Phase-3 recipes and troubleshooting for Designer-generated code — Event announce from an Event ◇ node, laying it into the queue after success, the generated `<Domain>EventRouter` and the reaction in the event-handler body, validating a domain concept with a Closure, a call to another system — read or write, also another Jardis domain — through an External-Call node (Domain Service at `{BC}/Service/`: kernel `http()`, `DecodeAnswer`, `MapExternalResponse`), mail from a hand body (`mail()`), new aggregate op vs. new Process, Response shapes per operation, bulk read list→ids→`get{Agg}ByIds` (or, with a unique key, list→keys→`get{Agg}By{PluralKey}`), sub-process node, cross-BC write within the own domain (DTO-translation → foreign door → response-mapping), guard a Command with a business Rule (Rules-Layer), write a computed field from a process node (`Set{Entity}Computed`), cross-BC read only through the doors of the foreign BC (`{Agg}Read`, from a Cross-BC-Call node and its Service; writes through its doors), typed Process inputs (date/datetime/time/decimal/uuid/`valueList`, strict date gate), the Process answer (end-node `gives`), the process transaction bracket (default on, 4xx rollback, events only after commit, `runInTransaction: false` opt-out), Invariant as state (uniqueness via a first-writing gatekeeper node + CAS-UPDATE instead of check-then-act), troubleshooting table (ClassVersion misses, hermetic-tree edits lost, routing-safety, Rule-merge/422 pitfalls).
 
 > **Layout context.** The aggregate tree `{BC}/Model/{Agg}/` (abbreviated `{Agg}/` in this skill) is hermetic — ForceOverwrite, never edited (V1); hand code stands only at the places of the one table in `generated-code-extend` §10 (node bodies of a process reached via `$bc->process()`, Closure/Rule bodies, `{BC}/Service/`, `App/**`). `$bc->{agg}()` reaches only the read facade `{Agg}Read` (the BC facade's public surface); the write facade `{Agg}` is family-internal via the kernel seam `$this->handle({Agg}::class)`. Canonical layout + vocabulary glossary (aggregate facade / read facade / public surface / kernel seam / Context family): `generated-code-extend` §1–§2.
 
@@ -20,13 +20,13 @@ Phase-3 recipes and troubleshooting for Designer-generated code — Event announ
 
 #### §1 — Event transport
 
-An **HTTP webhook** is published like a Kafka message — from `App/**` delivery code after the commit (`reference/event-transport.md`) — through the kernel's PSR-18 `httpClient()` (`adapter-http`). A projection or audit trail is not a free projector class: model it as a Process (or an aggregate Command) that the delivery code calls through `process()` (or, for a command door at `domain` or wider, `{BC}::{command}()`).
+A Domain event goes one way (`reference/event-transport.md`): Event ◇ node → after success `PublishDomainEvents` into the queue (topic `<Domain>EventRouter::TOPIC`) → worker → `<Domain>::events()` → the event handler `{BC}/Process/{P}/Event/Handler/<Event>Handler.php`, whose body is the reaction. A projection or audit trail is not a free projector class: model it as a Process (or an aggregate Command) that the handler body calls through `process()` (or, for a command door at `domain` or wider, `{BC}::{command}()`). A system that cannot read the queue is called by an External-Call node of such a process, never by a transport client in a handler.
 
 **Rules:**
 
 - Never `new` publishers / clients — take them from the DomainKernel accessors (V2 / V3).
-- Never fill the generated `<Agg>EventRouter` bodies — the tree is hermetic (V1); the router's channel-key comments are documentation for the topic names, nothing more.
-- A node runs **synchronously** in the workflow and publishes nothing; the delivery code publishes after the commit and decides nothing about the business.
+- Never edit the generated `<Domain>EventRouter` (hermetic) and never construct a router or handler by hand — `<Domain>::events()` builds the router, the router builds the handler through the kernel seam.
+- A node runs **synchronously** in the workflow and publishes nothing; the caller lays the events into the queue after the commit and decides nothing about the business. Nobody reacts to an event inside the run that announced it.
 
 #### §2 Recipe 8 — Sub-process node
 
@@ -56,7 +56,7 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 
 | Question the leaf answers | Leaf |
 |---|---|
-| I announce a Domain event from an Event ◇ node, publish it from `App/**` delivery code (Kafka / RabbitMQ / Redis / HTTP webhook), or read what a node sees of earlier nodes (§1) | reference/event-transport.md |
+| I announce a Domain event from an Event ◇ node, lay it into the queue after success, react to it in an event-handler body, or read what a node sees of earlier nodes (§1) | reference/event-transport.md |
 | I validate a domain concept with a Closure, call another system or another Jardis domain over HTTP (External-Call node, Domain Service, Recipe 2), send mail from a hand body (Recipe 2a), choose aggregate command vs. Process, walk Recipe 4 (an Event end-to-end through a transport), or declare typed Process inputs (§2, Recipes 1–5, 2a) | reference/cookbook-basics.md |
 | I define the Response shape of an operation or the success answer (`gives`), add a custom field, or do a bulk read list → keys/ids → full records (§2, Recipes 6–7) | reference/response-shapes-and-bulk-read.md |
 | I call another process as a sub-process node, or write to / read from another BC of my own domain through its doors (Cross-BC-Call node, `crossBcCall`; another domain is Recipe 2) (§2, Recipes 8–9) | reference/subprocess-and-cross-bc.md |
@@ -76,5 +76,5 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 - `generated-code-extend` (hermetic aggregate layout, the customization surfaces incl. the `{BC}/Closure/` catalog, prohibitions incl. M9/V13, decision tree, TOCTOU boundary).
 - `generated-code-versioning` (ClassVersion resolution — `LoadClassFromSubDirectory`, per-class `v{N}`).
 - `generated-code-workflow-api` (Workflow-Engine API used by the Process orchestrators + node routing referenced above).
-- `adapter-messaging`, `adapter-http`, `adapter-eventdispatcher` (event-transport recipes).
+- `adapter-messaging`, `support-response` (`PublishDomainEvents`, `ReadDomainEventEnvelope`), `support-contracts` (`DomainEventInterface`) (event-transport recipe).
 - `foundation-testing` (EventCollector fake for Recipe 4).

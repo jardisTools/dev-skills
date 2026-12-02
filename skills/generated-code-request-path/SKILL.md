@@ -1,6 +1,6 @@
 ---
 name: generated-code-request-path
-description: "Before writing a process node body, Closure or Domain Service, or modelling a node: the fixed path of a request through generated code (request, DTO, handler, execution, return), what each station already guarantees, the reliance list, the order of means."
+description: "Before writing a process node body, event-handler body, Closure or Domain Service, or modelling a node: the fixed path of a request through generated code (request, DTO, handler, execution, return), what each station already guarantees, the reliance list, the order of means."
 zone: post-active
 persona: C
 profile: jardis

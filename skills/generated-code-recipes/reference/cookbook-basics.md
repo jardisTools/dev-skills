@@ -1,6 +1,6 @@
 ### 2. Phase-3 cookbook
 
-Contents: Recipe 1 — validating a domain concept · Recipe 2 — call to another system (External-Call node) · Recipe 2a — mail from a hand body · Recipe 3 — new operation: aggregate command/query vs. Process · Recipe 4 — event to Kafka · Recipe 5 — a Process input is self-contained.
+Contents: Recipe 1 — validating a domain concept · Recipe 2 — call to another system (External-Call node) · Recipe 2a — mail from a hand body · Recipe 3 — new operation: aggregate command/query vs. Process · Recipe 4 — event through the queue · Recipe 5 — a Process input is self-contained.
 
 Paths assume BC `MeterDevice\Counter`, aggregate `Counter`. Aggregate code lives under `{BC}/Model/{Agg}/` (hermetic, never edited); **hand code stands only at the places of the table in `generated-code-extend` §10** — node bodies in `{BC}/Process/<Name>/Command/Handler/Action/` (`@node-id` body-preserve), Closure/Rule bodies in `{BC}/Closure/`, Domain Services in `{BC}/Service/`, delivery code in `App/**`.
 
@@ -38,7 +38,7 @@ Model an **External-Call** node in the Process Designer. The target is a system 
 | You want to … | Use | Why |
 |---|---|---|
 | Read from the other system | External-Call node | Harmless: nothing to take back. |
-| Tell it that something happened | An Event: announced by the Event ◇ node, published by the delivery code after the commit (Recipe 4) | Preferred for every effect on another system. A run that ends in a refusal or fails announces no event, so nothing is published and there is nothing to take back there; you need not know the other system's API. |
+| Tell it that something happened | An Event: announced by the Event ◇ node, laid into the queue by the caller after the commit (Recipe 4) | Preferred for every effect on another system. A run that ends in a refusal or fails announces no event, so nothing is published and there is nothing to take back there; you need not know the other system's API. |
 | Write at it through a call | External-Call node, only when it cannot receive events | You know its API. The step that takes the write back (compensation) is a node you model yourself; the tool does not do it for you, and what the other system wrote stays (see "What the call does not give you." below). |
 
 This skill states no delivery guarantee for the publishing itself.
@@ -119,25 +119,28 @@ Hand code in a process stands only in the custom-node bodies; a Domain Service l
 
 Your logic lives in the custom-node bodies. The process has **no aggregate ownership** and invokes whichever aggregate commands/queries it needs via `$this->context(...)` / `$this->handle(...)` from a node.
 
-**Recipe 4 — Event to Kafka (end-to-end)**
+**Recipe 4 — Event through the queue (end-to-end)**
 
-A concrete instance of §1. Model a Process whose nodes call the aggregate command and then announce the Domain event with an Event ◇ node (generated, no body to write); the delivery code in `App/**` publishes it after the commit:
+A concrete instance of §1. Model a Process whose nodes call the aggregate command and then announce the Domain event with an Event ◇ node (generated, no body to write); after a successful answer the caller lays the event into the queue, the worker hands it to the generated router, and the event handler reacts:
 
 ```php
 // Process CreateCounter: node 1 calls the aggregate command (generated default body),
 //                        node 2 is the Event ◇ node `counterCreated` — NodeResult::route(OnTrue)->withEvents(new CounterCreated(...))
 
-// App/** — delivery code, no business logic
-$response = $app->counter()->process()->createCounter($dto);
+// App/** — delivery code, no business logic (the HTTP door does this through jardiscore/app's AppConfig::$domainEventTopic)
+$response = $meter->counter()->process()->createCounter($dto);
+(new PublishDomainEvents($kernel->logger()))($response, $kernel->messaging(), MeterEventRouter::TOPIC, $tenant);
 
-if ($response->isSuccess()) {
-    foreach (array_merge(...array_values($response->getEvents(EventScope::Domain))) as $event) {
-        $kernel->messaging()?->publish('meterdevice.counter.counter.created', $event);
-    }
+// Counter/Process/CreateCounter/Event/Handler/CounterCreatedHandler.php — generated frame, your body
+public function __invoke(CounterCreated $event, string $tenant): DomainResponseInterface
+{
+    return $this->handle(Reading::class)->process()->openReadingSeries(
+        new OpenReadingSeries(counterId: $event->counterId, tenant: $tenant, user: ''),
+    );
 }
 ```
 
-Test via the `EventCollector` fake (see `foundation-testing` §6) plus a `MessagingService` fake asserting the published payload. Never edit the hermetic `<Agg>EventRouter` (§1).
+Test: the process answer carries the event in `getEvents(EventScope::Domain)`; the reaction is tested by handing an envelope to `<Domain>::events()` and asserting the answer of the door the handler calls. Never edit the hermetic `<Domain>EventRouter` (§1).
 
 **Recipe 5 — A Process input is self-contained**
 
