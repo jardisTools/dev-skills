@@ -29,6 +29,7 @@ Cycles are allowed only with an exit; unreachable nodes, dangling edges and a mi
 
 - `SHAPE-1` (warning) — A node's `consumedCalls[].dtoShape` entry should not leave `type` empty or use a type outside the column type vocabulary of the schema.
 - `SHAPE-2` (blocker) — A node's `consumedCalls[].dtoShape` entry must not leave `name` empty or repeat a name already used in the same `dtoShape` list.
+- `V-18` (blocker) — A node cannot leave `name` empty: every node needs one, a sub-process node included.
 - `V-CONSUMED-EXISTS` (blocker) — A node cannot list in `consumedCalls` a façade that does not exist, nor a method its built façade does not offer. It cannot call into another bounded context unless the owner's Doors.json sets that door to `domain` or wider.
 - `V-EVT-CALL-UNIQUE` (blocker) — A node cannot list the same call twice in `consumedCalls` (same façade and same `dtoType`, else `method`, ignoring the case of the first letter).
 - `V-NODE-REJECT-STATUS` (blocker) — A node cannot declare a `rejects[].status` other than 400, 401, 404, 405, 409 or 422. 403 is the door's answer, never a node's.
@@ -36,7 +37,9 @@ Cycles are allowed only with an exit; unreachable nodes, dangling edges and a mi
 - `V-PROC-ACCESS-5` (blocker) — A node cannot call `Share{Agg}` in `consumedCalls` unless the aggregate has protection of its own and its row `Share{Agg}` in the own Doors.json stands at `domain` or wider. Sharing into another bounded context is never possible.
 - `V-PROC-ANSWER-2` (blocker) — A node on the way to an end node cannot call a door of another bounded context whose owner's door list cannot be loaded or lacks that door, nor a `subProcess` that resolves to no process here; a foreign `ref` needs a loadable owner list.
 - `V-PROC-ANSWER-3` (blocker) — A `gives.fields[].ref` must stand at `kind: value`, be spelled `Agg` or `Subdomain.BC.Agg` in PascalCase, name an aggregate root of this domain, and the field `type` must fit that root's key. A `list` field cannot have `type: json`.
+- `V-PROC-GIVES-1` (blocker) — A node cannot leave out `gives`, a known `kind` or its `name` (only `nothing` may omit it, never at an end node). A `rowsOf` field must be `type: json` and name a query of this bounded context.
 - `V-PROC-GIVES-2` (blocker) — A node's `gives.kind` must fit its form: action aggregate (with `reads` or a query call), value, nothing; command call identifier, nothing (list command: value, nothing); sub-process as its target's end nodes; cross-BC and external call value, nothing; rule, event nothing; query aggregate, value.
+- `V-PROC-NAME-CASE` (warning) — A node `name` should be PascalCase, a capital letter followed by letters and digits only; otherwise the generated name differs from the model name.
 - `V-QRY-1` (blocker) — A node's `reads[].query` cannot be empty or name a query its bounded context does not offer: a Queries.json entry, a query variant in Source.json, or the internal read base (by id, by ids, by key or by keys) of an aggregate of this bounded context.
 - `V-QRY-1-NEEDS` (warning) — A node's `reads[].needs` should carry only the tags `statusFilter`, `dateInterval` and `identifierChain`.
 - `V-QRY-2` (blocker) — A node's `reads[].binds` cannot name a parameter the referenced query does not declare.
