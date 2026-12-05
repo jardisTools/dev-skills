@@ -134,7 +134,7 @@ $response = $meter->counter()->process()->createCounter($dto);
 public function __invoke(CounterCreated $event, string $tenant): DomainResponseInterface
 {
     return $this->handle(Reading::class)->process()->openReadingSeries(
-        new OpenReadingSeries(counterId: $event->counterId, tenant: $tenant, user: ''),
+        $this->handle(OpenReadingSeries::class, counterId: $event->counterId, tenant: $tenant, user: ''),
     );
 }
 ```

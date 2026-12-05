@@ -27,11 +27,13 @@ final class OrderPlacedHandler extends ShopContext
     public function __invoke(OrderPlaced $event, string $tenant): DomainResponseInterface
     {
         return $this->handle(Billing::class)->process()->createInvoice(
-            new CreateInvoice(orderNumber: $event->orderNumber, tenant: $tenant, user: ''),
+            $this->handle(CreateInvoice::class, orderNumber: $event->orderNumber, tenant: $tenant, user: ''),
         );
     }
 }
 ```
+
+An event the own domain does not react to is no gap: the body acknowledges it with `return ($this->transformer())($this->result(), ResponseStatus::NoContent);` (204 counts as success); a stub left throwing fails the event on every attempt.
 
 A failed answer (`isSuccess()` false, e.g. the 404 of an unknown name or a 4xx of the door) leaves the event in the queue for a further attempt, at most `maxAttempts` times (`jardisadapter/messaging`, the database consumer records `last_error`). Renaming an event or deleting its Event ◇ node while the handler file still exists stops the build before the first write (`V-EVENT-HANDLER-ORPHAN`, the finding names the old and the new name): move the reaction into the new handler and delete the old file, or delete the file.
 

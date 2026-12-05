@@ -16,7 +16,8 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
     /** @var DomainResponseInterface $response */
     $response = $this->context(
         SendOpsNotificationHandler::class,
-        new SendOpsNotification(
+        $this->handle(
+            SendOpsNotification::class,
             counterId: \call_user_func(static fn(): mixed => throw new \RuntimeException('Sub-DTO-Feld counterId fuellen: NotifyOps')),   // open place: the developer's
             reason: $ctx->input()->reason   // derivable (same name and type in the calling input): handed on
         ),
@@ -58,10 +59,11 @@ final class CheckStockInCatalog extends EcommerceContext
         if (!$read->isSuccess() || $read->getData() === []) {
             return NodeResult::reject(ResponseStatus::NotFound, 'catalog.productNotFound', ['productIdentifier' => $cmd->productIdentifier]);   // 404, the run ends
         }
-        $current = $read->getData();   // its shape: the stub head's line for this door
+        $current = $read->getData();   // root fields flat, children {Child}Response objects (generated-code-extend read-base-data-block-and-markers)
 
         // 2) translate the own input into the class the door takes (stub head); a patch names the address and the changed field only
-        $update = new UpdateProductInCatalog(new UpdateProductPatch(
+        $update = $this->handle(UpdateProductInCatalog::class, $this->handle(
+            UpdateProductPatch::class,
             productIdentifier: $current['identifier'],
             price: $cmd->newPrice,
         ));
@@ -69,7 +71,7 @@ final class CheckStockInCatalog extends EcommerceContext
         // 3) write via a door of the foreign BC (here its process()) — never the foreign aggregate
         $response = $catalog->process()->updateProductInCatalog($update);
 
-        // 4) map the response back into the caller's own vocabulary (ACL, stub head)
+        // 4) map the response back into the caller's own vocabulary (ACL)
         $answer = ['productIdentifier' => $current['identifier'], 'newPrice' => $cmd->newPrice];
 
         return $response->isSuccess() ? NodeResult::ok($answer) : NodeResult::route(Route::OnFalse, $answer);
