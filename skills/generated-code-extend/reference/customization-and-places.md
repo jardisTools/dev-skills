@@ -2,7 +2,7 @@
 
 Contents: §2 where customization goes (path collision, domain support code, Service stubs, FieldMap and validators, absent-value validators, bulk-read warning, rename and rebuild) · §4 decision tree "I need to…" · §5 new-code locations · §6 implementation levels.
 
-The aggregate tree is hermetic; **nothing** under `{Agg}/` is a developer override point. There are exactly four sanctioned ways to change behaviour:
+The aggregate tree is hermetic; **nothing** under `{Agg}/` is a developer override point. There are exactly four sanctioned ways to change behaviour; a row that changes the model is the modeller's step, at a stub it is reported:
 
 | You want to… | Do this |
 |---|---|
@@ -37,7 +37,7 @@ The aggregate tree is hermetic; **nothing** under `{Agg}/` is a developer overri
 
 ### 4. Decision tree — "I need to…"
 
-Every row resolves to a **modelled artefact** (Process, Query, Closure), a **Designer re-model**, or a **versioned stub variant** — never an in-place edit of the aggregate.
+Every row resolves to a **modelled artefact** (Process, Query, Closure), a **Designer re-model**, or a **versioned stub variant** — never an in-place edit of the aggregate. A row that changes the model is the modeller's step; at a stub it is reported.
 
 | Need | Action | Pattern |
 |---|---|---|

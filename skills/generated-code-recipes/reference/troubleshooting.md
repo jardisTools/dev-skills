@@ -1,5 +1,7 @@
 ### 3. Troubleshooting
 
+A fix that changes the model (declare, re-model, model a Process) is the modeller's step; at a stub it is reported.
+
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `LogicException: Cannot resolve ClassName` | BC vs. Model segment swapped in namespace | Namespace is `<Domain>\<BC>\Model\<Agg>\…` — BC and Model are two segments even when they share a name (the `Model/` segment sits between them) |

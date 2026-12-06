@@ -10,7 +10,7 @@ next: [generated-code-versioning, generated-code-workflow-api, generated-code-re
 
 This skill is an index; the detail lives in `reference/`, one leaf per topic. Read exactly the leaf whose question matches your task, not all of them.
 Hand code stands only at the places of the one table (`reference/ablage.md`); the hard prohibitions V1-V13 are kept in this index.
-Never edit `{BC}/Model/{Agg}/` — fix the model, then rebuild.
+Never edit `{BC}/Model/{Agg}/` — the modeller fixes the model, then rebuilds.
 
 ## Triggers
 
@@ -74,6 +74,6 @@ The order of work for a change to a Jardis domain. Each step has one skill; do n
 1. **Model.** Express the change in the model first (schema, aggregate, process, queries, closures), through the authoring doors. → `design-headless-mcp`, `design-draft-schema`.
 2. **Check.** Validate the model before building; fix findings in the model, never in the output. → `design-headless-mcp` (the `validate_*` tools).
 3. **Build.** Generate the code; the hermetic tree is overwritten on every build (§2). → `design-headless-mcp`.
-4. **Hand code.** Fill the stubs the build produced — node bodies, event-handler bodies, Closure/Rule bodies, `{BC}/Service/` — at the places of §10, using only Jardis artefacts (a third-party library only by the way of §4). What fits no stub: extend the model, rebuild, fill the new stubs. If nothing remains, stop and tell the human what is missing; no substitute in the project outside the places of §10 (§10, "If the stubs and the model do not carry it"). When working on Jardis itself, the missing capability is additionally built in the package or generator. → this skill, §5 and §6; recipes in `generated-code-recipes`.
+4. **Hand code.** Fill the stubs the build produced — node bodies, event-handler bodies, Closure/Rule bodies, `{BC}/Service/` — at the places of §10, using only Jardis artefacts (a third-party library only by the way of §4). What fits no stub is a question to the model, the modeller's step: stop at the stub and report it to the modeller, who extends the model and rebuilds; then the new stubs are filled. If nothing remains, stop and tell the human what is missing; no substitute in the project outside the places of §10 (§10, "If the stubs and the model do not carry it"). When working on Jardis itself, the missing capability is additionally built in the package or generator. → this skill, §5 and §6; recipes in `generated-code-recipes`.
 5. **Tests.** Test behaviour through the doors, with the generated scaffold. → `foundation-testing` §6.
 6. **QA.** Run the gates of the project profile, model checks first, then the gates. → `process-run-stage` §7.
