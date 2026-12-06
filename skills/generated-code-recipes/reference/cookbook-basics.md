@@ -98,7 +98,7 @@ $mail->sendMail(
 
 There is no hand-edit slot on the aggregate; the route depends on *what kind* of operation it is.
 
-**Case A — a new aggregate command or query** (mutates/reads this one aggregate's state). Re-model it in the **Aggregate Designer** (`Aggregate.json`) and rebuild. The Generator regenerates the Command/Query DTO + handler + validator tree and exposes the operation **inline on the matching facade** — a query on the read facade `{Agg}Read.php` (the BC facade's public surface), a command on the write facade `{Agg}.php` (family-internal only):
+**Case A — a new aggregate command or query** (mutates/reads this one aggregate's state). The modeller re-models it in the **Aggregate Designer** (`Aggregate.json`) and rebuilds; at a stub it is reported. The Generator regenerates the Command/Query DTO + handler + validator tree and exposes the operation **inline on the matching facade** — a query on the read facade `{Agg}Read.php` (the BC facade's public surface), a command on the write facade `{Agg}.php` (family-internal only):
 
 ```php
 $bc->counter()->getCounterByIdentifier($dto);               // query — generated, reached via $bc->{agg}() (public surface)
