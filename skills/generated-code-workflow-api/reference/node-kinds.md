@@ -1,6 +1,6 @@
 ### 5. Node kinds
 
-**Call node, aggregate command.** `$this->handle(Loan::class)->createLoan($this->handle(CommandLoan::class, …))` returns a `DomainResponseInterface`; `(new MapResponseInto())($response, CreateLoanResponse::class)` maps it: 2xx becomes `ok(<typed object>)` (the `{Command}Response` the getter of this node returns), 4xx a `reject` with the callee's plain context, every other status throws. `MapResponse` is the same mapping without the typed object (`ok(array)`).
+**Call node, aggregate command.** `$this->handle(Loan::class)->createLoan($this->handle(CommandLoan::class, …))` returns a `DomainResponseInterface`; `$this->handle(MapResponseInto::class)($response, CreateLoanResponse::class)` maps it: 2xx becomes `ok(<typed object>)` (the `{Command}Response` the getter of this node returns), 4xx a `reject` with the callee's plain context, every other status throws. `MapResponse` is the same mapping without the typed object (`ok(array)`). The package handler is built through `handle()` like every class of the body: `handle()` is the one entry to ClassVersion and Factory, for every class, package objects too: the stand-in per class and version, then the `v{N}` variant next to the class, then Factory/container; in `App/**` the kernel. `new` stays for exceptions and built-in PHP classes.
 
 **Read node, one aggregate by its key.** A node whose task is to fetch an aggregate of the own BC, with the key at hand (process input or an earlier answer), reads the read base and not a declared query: the point read answers the whole aggregate with its children, and `MapResponseInto` hands it on as the `{Agg}Response` the getter of this node returns. A key without a record is a success with empty data; the 404 is the node's own (declared in `rejects`). Model: `reads: [{query: loanByLoanNumber}]`, `gives: {kind: aggregate, aggregate: Loan}`. A tenant-marked aggregate takes `tenant: $ctx->input()->tenant` as the first argument of the query class.
 
@@ -28,7 +28,7 @@ $response = $this->context(
     depth: $ctx->depth() + 1
 )();
 
-return (new MapResponseInto())($response, NotifyMemberResult::class);
+return $this->handle(MapResponseInto::class)($response, NotifyMemberResult::class);
 ```
 
 `MapResponse` / `MapResponseInto` (`JardisSupport\Workflow\Handler\Node\`) is the one mapping, never map a response by hand: success is `ok(...)` (`MapResponse`: the data array; `MapResponseInto`: an object of the class you name) with the Domain events of the inner run (its Internal events stay behind); a 4xx rejects again with the SAME status and the callee's plain context (so the outer wire form equals the inner one) or, when you pass a `Route` as second argument, routes there (a Dev decision); a 5xx throws a `CalleeFailureException` (the inner door has already reported the cause, the outer door does not log it again).
