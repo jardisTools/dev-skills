@@ -24,7 +24,7 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
         depth: $ctx->depth() + 1
     )();
 
-    return (new MapResponse())($response);
+    return $this->handle(MapResponse::class)($response);
 }
 ```
 
