@@ -113,7 +113,7 @@ final class CheckChangelogTopTest extends TestCase
     {
         $content = (string) file_get_contents($this->repoRoot() . '/CHANGELOG.md');
 
-        $result = (new CheckChangelogTop())($content, '1.52.3');
+        $result = (new CheckChangelogTop())($content, '1.54.3');
 
         self::assertNull($result, (string) $result);
     }
