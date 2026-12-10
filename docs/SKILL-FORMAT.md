@@ -4,7 +4,7 @@
 
 This document is the single source of truth for **how to write** a bundled skill in this repository. Every `SKILL.md` under `skills/<name>/` MUST follow this format.
 
-> **v6 vs. v5.** v6 adds the `process` zone (budget 250 lines) and the `O` persona for process-orchestrator skills, replaces the reserved-prefix list by the area prefixes of §2, adds the description-length convention for new skills (≤45 words, §2), and adds two validator checks: skill links (§11) and rule markers with cap figures (§12). `ValidateSkillMd` (v6) recognises the zone and persona; `CheckSkillLinks` and `CheckRuleMarkers` are chained by `bin/validate-skills.php`.
+> **v6 vs. v5.** v6 adds the `process` zone (budget 250 lines) and the `O` persona for process-orchestrator skills, replaces the reserved-prefix list by the area prefixes of §2, adds the description-length convention for new skills (≤45 words, §2), and adds two validator checks: skill links (§11) and rule markers with cap figures (§12). `ValidateSkillMd` (v6) recognises the zone and persona; `CheckSkillLinks`, `CheckSkillSize` (line length and byte caps, §5) and `CheckRuleMarkers` are chained by `bin/validate-skills.php`.
 
 > **v5 vs. v4.** v5 introduces the `discovery` zone (budget 150 lines) and the `X` persona for cross-phase capability discovery. Before building a reusable component, an agent with `persona: X` consults a Discovery skill (e.g. `jardis-catalog`) to find existing Jardis packages and recommend `composer require` instead of re-inventing the wheel. The new zone and persona are deliberate, documented extensions — not ad-hoc additions. The "Zones are stable categories" note in §3 is updated accordingly. `ValidateSkillMd` (v5) recognises both the new zone and the new persona value.
 
@@ -158,6 +158,16 @@ Hard ceilings. If a skill needs more, content belongs elsewhere or in a companio
 | `process` | 250 | Process steps, hand-off rules and caps; templates and long artefacts live in companion files |
 
 **Counting:** `wc -l skills/<name>/SKILL.md`. Code blocks count; `examples/` files do not count against the budget.
+
+**Line length and byte caps** (`CheckSkillSize`). They apply to `SKILL.md` and to every leaf `skills/<name>/reference/*.md`. A leaf is a `.md` file directly under `reference/` (the tree form requires flat leaves); subdirectories and files with another extension are not leaves and are not checked:
+
+| File | Max bytes | Max characters per line |
+|---|---|---|
+| `SKILL.md` of a skill with at least one leaf | 12 288 | 2 000 |
+| `SKILL.md` of a skill without leaves (no `reference/`, or an empty one) | 30 720 | 2 000 |
+| each leaf `reference/*.md` | 30 720 | 2 000 |
+
+Characters are counted on UTF-8 (a line ends at CRLF, LF or CR; invalid UTF-8 is counted in bytes), bytes with `wc -c`. A file over its byte cap is reported once and its lines are not scanned; an unreadable file is reported as `cannot read file`. Reason: Gemini CLI's read tool truncates every line at 2 000 characters, so a longer line is lost to that reader; the byte caps keep an index loadable next to its leaves in small context windows and stop long lines from evading the line budgets above.
 
 ---
 
