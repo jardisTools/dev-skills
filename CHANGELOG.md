@@ -4,6 +4,14 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.54.3] - 2026-12-10
+
+### Changed
+- `design-headless-mcp` names the Resource template `jardis://studios/{name}/changes`: what one studio changed in the model since the fork of its branch, with the answer shape, the counting rule and the error codes (`reference/surface-tools-resources.md`).
+- `design-headless-mcp` describes the Resource template `jardis://process-node-work/{domain}/{subdomain}/{bc}/{name}/{node}`, the list of what the body of a process node may use (`reference/workflow-process-modelling.md`).
+- `docs/SKILL-FORMAT.md` states the line-length and byte caps that `make validate-skills` checks for `SKILL.md` and the leaves under `reference/`.
+- Overview pages: the line about the knowledge pool pointer in `AGENTS.md` is quoted in its English wording.
+
 ## [1.52.3] - 2026-11-26
 
 ### Changed

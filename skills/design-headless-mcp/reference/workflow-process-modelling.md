@@ -57,3 +57,18 @@
    written: `end` → the `gives` of the end node; node `response` → `gives`; process `successOutput` and `answer` → the
    `gives` of the end node (`update_process_metadata` refuses `answer`). Details and OpenAPI effect (`x-jardis-response`:
    `reference` / `fields`, several outcomes as `oneOf` plus `discriminator` on `@outcome`): `generated-code-recipes` Recipe 6.
+
+**Writing a node body — start from `…/nodes/{node}/work`.** Before writing (or asking an AI to write) the
+body of a process node stub, read the Resource template
+`jardis://process-node-work/{domain}/{subdomain}/{bc}/{name}/{node}` (`{node}` is the node id) — it is the very
+list the head of the generated stub names under `Uses`: `{resource, process, node, class, stub, uses[]}`, each use
+`{kind, name, phpForm?, note?, valueList?, text?}` with `kind` one of `input`, `result of`, `query`, `call`,
+`sub-process`, `service`, `closure`, `event field`; `phpForm` is the PHP form in which the body reaches it. What is
+not listed is not allowed (`generated-code-request-path`). `class` is the node class (the stub file name under
+`Process/{name}/Command/Handler/Action/`); `stub` is `false` for a hermetic node (a rule or an event node, whose whole
+body Jardis writes) and `uses` is then empty. The list is derived from the saved definitions the way a build renders
+the stub head, so it also answers for a process that was never built (no `AGGREGATE_NOT_BUILT`), and it writes
+nothing — after changing the model, read it again instead of remembering it. Errors: 404 for an unknown BC, process
+or node; a model the build would stop on answers with the same refusal (422), never a guessed list. Also reachable over
+HTTP — `GET /api/processes/{domain}/{subdomain}/{bc}/{name}/nodes/{node}/work` calls the SAME service method and
+returns the SAME JSON shape.

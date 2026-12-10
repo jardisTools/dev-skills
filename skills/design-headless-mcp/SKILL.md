@@ -59,7 +59,7 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 | I start the walk (§2, steps 1-2): point the workspace at a project root, declare class versions, import a ready-made BC with `import_blueprint`, write the schema with `import_schema` | reference/workflow-workspace-and-schema.md |
 | I persist an aggregate graph with `save_aggregate` (§2, step 3): `graph.adopts`, `identifier`, `computed`, the mtime `CONFLICT`, `suggest_aggregate_edges` | reference/workflow-aggregate-save.md |
 | I set the format markers of an aggregate (§2, step 3): `tenant`/`user`, `access` (per-record protection), `writeOnly`, the retired `visibility`, request attributes | reference/workflow-aggregate-format-markers.md |
-| I model a process (§2, steps 4-5): `save_naming`, `create_process`/`save_process`, input types, `gives`, `@outcome`, transaction, the access statement, sharing as a node call | reference/workflow-process-modelling.md |
+| I model a process (§2, steps 4-5): `save_naming`, `create_process`/`save_process`, input types, `gives`, `@outcome`, transaction, the access statement, sharing as a node call, the `jardis://process-node-work/…` list a node body gets | reference/workflow-process-modelling.md |
 | I build and read back (§2, steps 6-7): `build`/`build_domain`, findings, `BUILD_RUNNING`, `code-tree`/`code-file` | reference/workflow-build-and-read-code.md |
 | I report to the human while a studio builds (§2, studio build control): cards, fixed answer ids, `run_qa` and `run_make_target` preconditions | reference/workflow-studio-build-control.md |
 | I capture strategy (§2 continued): glossary, Steckbrief, planned BCs, subdomain classification, value lists from rights, BC-declared ENV keys (`save_bc_env`), the Context Map and its drift Resource | reference/workflow-strategic-and-context-map.md |
@@ -85,7 +85,8 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
   running server — the live surface is the only catalogue, there is no inventory document.
 - Build control of the board: Tools `run_qa`, `run_make_target`, `stop_make_target`,
   `post_studio_card`; Resources `jardis://project/make-targets`, `jardis://studios`,
-  `jardis://studios/{name}`, `jardis://closed-studios`, `jardis://mcp-log/{name}` (full log
+  `jardis://studios/{name}`, `jardis://studios/{name}/changes` (what the studio changed in the
+  model since its fork), `jardis://closed-studios`, `jardis://mcp-log/{name}` (full log
   of a prior `build`/`build_process`/`build_domain`/`run_qa` call, and the findings file of a
   `build_domain` run) — see §2 "Studio build control" (workflow-studio-build-control).
 - Once generated code exists and you are implementing behaviour inside it: `generated-code-extend`.
