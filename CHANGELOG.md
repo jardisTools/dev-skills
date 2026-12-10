@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `design-headless-mcp` describes the Resource template `jardis://process-node-work/{domain}/{subdomain}/{bc}/{name}/{node}`, the list of what the body of a process node may use (`reference/workflow-process-modelling.md`).
 - `docs/SKILL-FORMAT.md` states the line-length and byte caps that `make validate-skills` checks for `SKILL.md` and the leaves under `reference/`.
 - Overview pages: the line about the knowledge pool pointer in `AGENTS.md` is quoted in its English wording.
+- Dev tooling: the `composer/composer` dev pin moves from 2.10.3 to 2.11.4, because security advisories on Packagist block 2.10.3 (and 2.11.0 to 2.11.3) at install time.
 
 ## [1.52.3] - 2026-11-26
 
