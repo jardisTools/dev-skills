@@ -18,6 +18,15 @@
    nullable or carry a DB default (`V-CALC-1`) and cannot be the PK, the public identifier, an FK or
    an `adopt` column (`V-CALC-4`); the aggregate load echoes `computedBlocked` (column → reason) for
    the columns that may not carry the marker — send it back or omit it.
+   **Calculation at the column:** `save_aggregate` takes `computedBy` (column → value Closure of the
+   own BC; omit = keep, `{}` = give the columns back to the process, a key outside `computed` = 422).
+   The Closure has exactly one input, the position of the column: `{"kind": "aggregate", "name": "{Agg}"}`
+   at the root, `"{Agg}.{entityKey}"` below it; its output is the column's value kind, no list,
+   `optional` only on a nullable column and never on a value-list column; no `reads`, no Domain
+   Service, also not through `uses` (`V-CALC-6`). The aggregate load echoes `computeFit` (which
+   Closure fits which column); the Closure load door `jardis://closures/{d}/{s}/{bc}` carries
+   `aggregatePositions`, the position tokens `{Agg}.{entityKey}`. The calculation runs in every write
+   command of the aggregate except the removal of the root, right before the save; `Set{Entity}Computed` carries only the short form.
    **Format markers on a node** (neutral example: table `orders`, key `order_no` unique per region):
    ```json
    {"id": "n1", "table": "orders", "entityKey": "order",
