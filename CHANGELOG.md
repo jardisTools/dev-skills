@@ -4,6 +4,13 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.54.4] - 2026-12-12
+
+### Changed
+- Calculation at the column: a `computed` entry may name a value Closure in its long form `{"column", "closure"}`; it runs in every write command of the aggregate except the removal of the root, right before persisting (`design-model-capabilities` `reference/aggregate-settings.md`, `generated-code-extend` `reference/customization-and-places.md`).
+- `generated-code-request-path` names the station `compute` between apply and `persist` (`reference/station-4-execution.md`).
+- `design-headless-mcp` describes `computedBy` on `save_aggregate`, the load echo `computeFit` and the Closure load door field `aggregatePositions` (`reference/workflow-aggregate-save.md`).
+
 ## [1.54.3] - 2026-12-10
 
 ### Changed
