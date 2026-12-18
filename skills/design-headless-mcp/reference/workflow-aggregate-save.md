@@ -6,7 +6,7 @@
    the force flag once you have confirmed the overwrite is intended. A node's optional `identifier {stage, column}` declares its public Identifier (omit = keep the stored declaration, `{}` = delete it after the merge, invalid = 422 `VALIDATION_FAILED` before anything is written). Node positions and the
    viewport are optional: when absent, the value in `Layout.json` is kept. A node's optional
    `path` (as returned by the aggregate load) is accepted, so a table placed at more than one
-   position survives load then save. `suggest_aggregate_edges` (read-only) proposes edges, node
+   position survives load then save. **Alias:** a node's optional `entityKey` is its alias, the name of this object in the aggregate (entity key in `Aggregate.json`; empty = the name derived from the table). One table may back several nodes, also twice under the same parent (an invoice with `billingAddress` and `deliveryAddress`), each with its own alias. The same name at two places, two names that yield the same class, a name that is no identifier, is reserved or equals a field of the parent are refused: `save_aggregate` parks the graph as a draft (`Aggregate.json` stays), `write_definitions` answers 422 `VALIDATION` before anything is written. Once stored, an alias is fixed (the load echoes `aliasFixed` per node); remove the node and add it again to change it — only a name stored twice in old data may be renamed. `suggest_aggregate_edges` (read-only) proposes edges, node
    positions and `rootCandidates` for the chosen tables; a root recognisable only through declared
    FKs (no name-prefix hit, e.g. an irregular plural) is still returned, with reason `declared_fk`,
    when it is the unique FK sink of the tables (chain A←B←C yields A) — two sinks or no FK signal
