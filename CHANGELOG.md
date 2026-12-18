@@ -4,6 +4,12 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.54.5] - 2026-12-18
+
+### Changed
+- Alias per object in the aggregate: one table may back several objects of an aggregate, also twice under the same parent, each under its own name (alias = entity key); the same name at two places is always refused (`design-model-capabilities` `reference/aggregate-settings.md`).
+- `design-headless-mcp` describes a node's `entityKey` on `save_aggregate` as its alias, the refusals (`save_aggregate` parks a draft, `write_definitions` answers 422 `VALIDATION`) and the fixed alias after the first save (`aliasFixed`) (`reference/workflow-aggregate-save.md`).
+
 ## [1.54.4] - 2026-12-12
 
 ### Changed
