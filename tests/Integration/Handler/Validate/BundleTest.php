@@ -786,6 +786,50 @@ final class BundleTest extends TestCase
         self::assertLessThanOrEqual(250, substr_count($content, "\n"));
     }
 
+    public function testSheetCarriesTheTasksAndThePlanWorksOutExactlyThese(): void
+    {
+        $concept  = (string) file_get_contents($this->skillFile('process-concept'));
+        $template = (string) file_get_contents(dirname(__DIR__, 4) . '/skills/process-concept/templates/UNDERSTANDING.md');
+        $plan     = (string) file_get_contents($this->skillFile('process-write-plan'));
+
+        self::assertMatchesRegularExpression('/^- `## Acceptance criteria`:.*\n- `## Tasks`:.*\n- `## Affected`:/m', $concept);
+        preg_match_all('/^## .+$/m', $template, $headings);
+        self::assertSame(
+            ['## Occasion', '## Problem', '## Goal', '## Acceptance criteria', '## Tasks', '## Affected', '## Documents'],
+            $headings[0],
+        );
+        self::assertStringContainsString("## Tasks\n\n1. <Title>\n", $template);
+        foreach (['`<n>. <Title>`', 'one to about ten', 'exactly one bounded context', 'each with the same ticket'] as $keyword) {
+            self::assertStringContainsString($keyword, $concept, $keyword);
+        }
+        foreach (
+            [
+                'one stage per task, in the same order, with the same title',
+                'say why in one sentence at the start of the plan',
+                'If the section `## Tasks` is missing or empty, cut the undertaking into stages yourself',
+                '`## E<n> <title> (Addendum)`',
+                'the number of the last stage plus one',
+            ] as $keyword
+        ) {
+            self::assertStringContainsString($keyword, $plan, $keyword);
+        }
+    }
+
+    public function testMergeIsUpToWhoeverReleasesWithEachStageOrWithTheDelivery(): void
+    {
+        $run    = (string) file_get_contents($this->skillFile('process-run-stage'));
+        $verify = (string) file_get_contents($this->skillFile('process-verify'));
+        $close  = (string) file_get_contents($this->skillFile('process-close'));
+
+        self::assertStringContainsString('up to whoever releases it, with each stage or once with the delivery', $run);
+        self::assertStringContainsString('at the latest with the delivery', $run);
+        self::assertStringContainsString('every stage released', $verify);
+        self::assertStringNotContainsString('every stage merged', $verify);
+        self::assertStringNotContainsString('last stage is merged', $verify);
+        self::assertStringContainsString('the whole undertaking, or the rest where stages were merged before', $close);
+        self::assertStringContainsString('Jardis delivers after the human\'s answer', $close);
+    }
+
     public function testResumeSkillFindsActiveFileRunsPreflightAndTakesOneStep(): void
     {
         $content = (string) file_get_contents($this->skillFile('process-resume'));

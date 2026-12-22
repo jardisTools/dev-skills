@@ -4,6 +4,22 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.55.0] - 2026-12-22
+
+### Added
+- The understanding sheet carries the section `## Tasks` right after `## Acceptance criteria`: the technical tasks in the order in which they are built, one to about ten, accepted by the human with the sheet (`process-concept`, `templates/UNDERSTANDING.md`).
+- `process-concept` says what happens when a ticket touches several bounded contexts: one undertaking per context, each with the same ticket, proposed to the human.
+- `process-write-plan` names the form of a stage added after the release: at the end of the plan, numbered on, heading with the mark `(Addendum)`.
+
+### Changed
+- `process-write-plan` works out exactly the tasks of the sheet as stages (order and title); a plan that differs gives the reason in one sentence at its start. Without the section `## Tasks` it cuts the stages itself, as before.
+- When the work goes into the main line is up to whoever releases it, with each stage or once with the delivery; in the Jardis studio Jardis does it (`process-run-stage` step 9, `process-close` section 6). The acceptance gate starts once every stage is released (`process-verify`).
+
+## [1.54.6] - 2026-12-21
+
+### Fixed
+- Deleting or renaming an aggregate also covers its closures, and imports in hand code follow the rename (`design-headless-mcp`, `generated-code-extend`).
+
 ## [1.54.5] - 2026-12-18
 
 ### Changed
