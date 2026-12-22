@@ -43,6 +43,7 @@ Clarify one point at a time. Before the first question, read `.claude/PROJECT_PR
 3. Cover at least: the goal in one sentence, who uses the result and how, what it must not do, the error and empty cases, what is explicitly out of scope.
 4. Record every settled point in the concept artefact, not in a chat summary.
 5. In a Jardis project the capability table of `design-model-capabilities` (model element, Jardis capability, used or deliberately not used with reason) is a mandatory part of the concept: read that skill before the first question, and offer interview options only from capabilities it names.
+6. An undertaking has exactly one bounded context. When the ticket or the wish also touches others, keep this one to its own context and propose to the human one undertaking of its own per further context, each with the same ticket. Never widen this one, and start none of them yourself.
 
 <!-- rule:decide-yourself-no-gate-waiver -->
 A human's "decide open points yourself" or "proceed autonomously" waives no gate. A question the human left open and the project cannot answer (code, knowledge pool, target artefact) is never settled by the main session, neither in the concept, nor in the PRD, nor by ruling a board finding on it as resolved. It goes to the open-question gate (`open-question-gate`, see `process-run-stage`); what the gate cannot decide stays in the progress head as `STOPP: <YYYY-MM-DD> · <question>` and is put to the human at the next approval.
@@ -65,6 +66,7 @@ The sheet has exactly these headings in this order, each kept even when empty:
 - `## Problem`: what is wrong or missing.
 - `## Goal`: what must be true at the end.
 - `## Acceptance criteria`: a numbered list (`1.`, `2.`, ...), each criterion observable.
+- `## Tasks`: the technical tasks the undertaking is divided into, in the order in which they are built. A numbered list from 1, one line `<n>. <Title>` per task, one to about ten. The titles are in the language of the conversation and understandable without the code; the heading stays `## Tasks`. The human accepts the tasks with the sheet, and the plan works out exactly these (`process-write-plan`).
 - `## Affected`: one line per thing, `` - <Kind> `<Name>` ``; the kind is one word for the sort of thing, for example `Aggregate`, `Process`, `Module`.
 - `## Documents`: one line per document, a Markdown link with a path relative to the undertaking folder.
 
