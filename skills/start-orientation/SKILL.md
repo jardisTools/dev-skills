@@ -43,7 +43,7 @@ The lifecycle of a Jardis project runs **domain cut → packages → schema → 
    validation, …), check whether a Jardis package already covers it. → `packages-find-existing`.
 2. **Schema** — derive the domain's tables from the decided cut, or introspect an existing
    database. → `design-draft-schema`.
-3. **Design** — before the interview, concept or PRD, read `design-model-capabilities`. Then draw Aggregates, Processes and declarative read Queries in the Jardis Designer (`jardis ui`), which also carries the strategic layer (classification, glossary, canvas "Steckbrief", planned BCs, Context Map); headless via `jardis mcp` → `design-headless-mcp`. In full: `start-orientation/reference/design-step-and-hand-code-places.md`.
+3. **Design** — after `design-domain-cut` and before the interview, concept or PRD, read `design-model-capabilities`. Then draw Aggregates, Processes and declarative read Queries in the Jardis Designer (`jardis ui`), which also carries the strategic layer (classification, glossary, canvas "Steckbrief", planned BCs, Context Map); headless via `jardis mcp` → `design-headless-mcp`. In full: `start-orientation/reference/design-step-and-hand-code-places.md`.
 4. **Implement** — write the behaviour inside the generated Command/Handler/Action stubs.
    → `generated-code-extend` (plus its siblings, see the routing map below); the order of work from model to QA is its §11 "The way".
 
