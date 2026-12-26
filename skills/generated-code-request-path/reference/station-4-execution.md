@@ -13,7 +13,7 @@ The request has passed the route, the DTO and the process door; now a node runs,
 - A Rule node is generated completely (hermetic), the body is never yours. As a guard it rejects with 422 `RuleViolation`; in decision mode the package turns that 422 into the route `onFalse`. A subject that cannot be loaded is 404 in both modes and never `onFalse`.
 - A Call node translates the answer of its target: 2xx becomes `ok`, 4xx becomes a rejection with the same status, 5xx becomes an exception (rollback, 500). A body may choose `route(onFalse)` for a 4xx on purpose; a blanket "success or onFalse" mapping cannot tell a 4xx from a 5xx.
 - The failure form is built by the package from status, `messageKey` and context. Events travel on the result of the node; a rejection discards them. Around every node the engine applies `GuardLoop` (step limit, `LoopLimitExceededException`), `CollectEvents`, `HydrateResponse` and `ApplyRuleMode`.
-- `read(Handler, Filter)` reads only the own BC; a handler of a foreign BC is refused with `LogicException`. `context()` and `handle()` stay unrestricted. A foreign BC of the own domain is used only through its doors at stance `domain` or wider, from a Domain Service under `{BC}/Service/`: it reads through `{Agg}Read`, writes through `process()` or a command door, never through a foreign aggregate, repository or SQL.
+- `read(Handler, Filter)` reads only the own BC; a handler of a foreign BC is refused with `LogicException`. `context()` and `handle()` stay unrestricted. A foreign BC of the own domain is used only through its doors at stance `domain` or wider, by a process node from a Domain Service under `{BC}/Service/`, by an event-handler body directly: reads through `{Agg}Read`, writes through `process()` or a command door, never through a foreign aggregate, repository or SQL.
 - The stub brings its context: the declared `Reads`, `Gives` and `rejects`, plus the chain Domain → BC → Process → Node as PHPDoc.
 
 **Query**
@@ -42,7 +42,7 @@ You write only what is left after the description, the model and these guarantee
 - add the tenant condition yourself, pass tenant as an ordinary query parameter on the marker column, or let a validator or an output carry a marker column.
 - map the column names or call `toColumns`, `persist` or the repository yourself; a write is an aggregate command or a `process()` call.
 - translate the answer of a Call node by hand into a route or a status.
-- read a foreign BC directly: no foreign handler through `read()`, no foreign aggregate, repository or SQL. Use its doors from a Service under `{BC}/Service/`.
+- read a foreign BC directly: no foreign handler through `read()`, no foreign aggregate, repository or SQL. Use its doors: for a process node from a Service under `{BC}/Service/`, in an event-handler body directly.
 - build what an earlier means already carries. The order of means is process, query, aggregate (schema columns, value list, relations), closure, and only last a node body.
 
 ## Variants

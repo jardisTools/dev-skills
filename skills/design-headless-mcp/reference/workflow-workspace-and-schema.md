@@ -4,7 +4,8 @@ One walk from an empty workspace to readable generated code. Each step is a Tool
 
 1. **Workspace** — point the running `jardis mcp` process at a project root (passed at process
    start). If the domain structure does not exist yet, build it up with the structural tools
-   (create a domain, add a bounded context, add an aggregate) before importing schema.
+   (domain, subdomains, planned or real bounded contexts, context map) as the decided cut says
+   (`design-domain-cut`), then import the schema and save the aggregates.
    The domain's **class versions** the HTTP layer may serve (`X-Jardis-Version: v2`) are declared
    with `update_domain_manifest` field `versions` (`["v2", …]`, each `^v[1-9][0-9]*$`, whole-list
    overwrite, `[]` clears) and read back through the resource `jardis://domain/{domain}/manifest`;

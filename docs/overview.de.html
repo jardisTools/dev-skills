@@ -125,8 +125,8 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
 
 <div class="fixed"><b>Festgelegt:</b>
 <ul>
-<li>35 mitgelieferte Skills in neun Bereichen, dazu die Skills jedes Jardis-Vendor-Packages</li>
-<li>Das Profil <code>core</code> installiert davon 25; ein Jardis-Package oder <code>profile</code> <code>jardis</code> bringt die anderen zehn dazu</li>
+<li>36 mitgelieferte Skills in neun Bereichen, dazu die Skills jedes Jardis-Vendor-Packages</li>
+<li>Das Profil <code>core</code> installiert davon 25; ein Jardis-Package oder <code>profile</code> <code>jardis</code> bringt die anderen elf dazu</li>
 <li>Skills landen in <code>.claude/skills</code> und <code>.agents/skills</code>; ein verwalteter Block landet in <code>AGENTS.md</code></li>
 <li>Branch, Commit und Merge sind Gates des Menschen; kein Commit trägt eine Werkzeug-Attribution</li>
 <li>19 Prüfer-Rollen (17 im Profil <code>core</code>) werden als Agent-Dateien für fünf Werkzeuge geschrieben</li>
@@ -152,7 +152,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
   <div class="tier"><b>0 Antwort</b>Frage, Erklärung, Tippfehler<div class="how">kein Prozess, direkte Antwort</div></div>
   <div class="tier"><b>1 Handgriff</b>eine Sache, ein Ort, kein offener Entscheid<div class="how">die Hauptsession macht es selbst · Hygiene: Doku aktualisieren, Tests für geänderte Logik, nur die Gates ausführen, die die Änderung berührt, Diff gegenlesen</div></div>
   <div class="tier"><b>2 Kleinauftrag</b>groß, laut oder isoliert <i>oder</i> mehrere Teilaufgaben<div class="how">ein Sub-Agent je Teilaufgabe · die Hauptsession führt die Aufgabenliste und prüft gegen Ground Truth, sie setzt nicht selbst um · Hygiene wie bei 1</div></div>
-  <div class="tier t3"><b>3 Vorhaben</b>offener Entscheid, abhängige Schritte, neue Architektur, öffentliche API, Daten, Security<div class="how">Stadien unten · im Zweifel die niedrigere Stufe · taucht ein Kriterium von Stufe 3 auf, entscheidet es für Stufe 3</div></div>
+  <div class="tier t3"><b>3 Vorhaben</b>offener Entscheid, abhängige Schritte, neue Architektur, neue oder verschobene Grenze eines Bounded Context, öffentliche API, Daten, Security<div class="how">Stadien unten · im Zweifel die niedrigere Stufe · taucht ein Kriterium von Stufe 3 auf, entscheidet es für Stufe 3</div></div>
 </div>
 <div class="down">▼</div>
 
@@ -182,7 +182,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
   <div class="rl r-chk">Prüfer</div>
   <div class="r-chk">Vor allem Neuen: was das Umfeld schon leistet<br><span class="mono">existing-capability-check</span></div>
   <div class="r-chk none">—</div>
-  <div class="r-chk">Skeptiker immer, weitere Rollen nur mit Grund (Domäne, DDD-Strategie, Frontend-UX) · blind, parallel · eine zusammengeführte Liste</div>
+  <div class="r-chk">Skeptiker immer, weitere Rollen nur mit Grund (Domäne, DDD-Strategie, DDD-Taktik, Frontend-UX) · blind, parallel · eine zusammengeführte Liste</div>
   <div class="r-chk none">—</div>
   <div class="r-chk">Standard zwei Rollen: Architektur, Teststrategie · Packages nur bei neuen Package-APIs · weitere nur mit Grund</div>
   <div class="r-chk">Code-Review je Phase (<span class="mono">code-review-change</span>) · Rückfrage-Gate · Fehlerdiagnose</div>
@@ -203,7 +203,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
 </div>
 
 <div class="band"><div class="bl">Etappen-Schleife</div><div>Je Phase: Brief → Umsetzer (frische Session) → Commit. Je Etappe: Verifier → QA-Gates → Sicht-Gate → Kopf aktualisieren → Merge. Nach RED: <b>ein</b> Fix-Lauf und <b>ein</b> Nachlauf des Verifiers, dann <span class="mono">STOPP:</span> im Kopf der Fortschrittsdatei.</div></div>
-<div class="band"><div class="bl" style="color:#b91c1c">Fehlerpfad</div><div><b>A</b> erholbar → ein frischer Wiederholungslauf · <b>B</b> beantwortbare Frage → Rückfrage-Gate (<span class="mono">open-question-gate</span>; die Antwort wird aus PRD, Zielbild, Verfassung und Code hergeleitet) · Diagnose durch <span class="mono">failure-diagnosis</span> · nie delegiert: destruktive Operationen, Änderungen an der öffentlichen API, Scope über das PRD hinaus, Veröffentlichung, Kosten, Dritte</div></div>
+<div class="band"><div class="bl" style="color:#b91c1c">Fehlerpfad</div><div><b>A</b> erholbar → ein frischer Wiederholungslauf · <b>B</b> beantwortbare Frage → Rückfrage-Gate (<span class="mono">open-question-gate</span>; die Antwort wird aus PRD, Zielbild, Verfassung und Code hergeleitet) · Diagnose durch <span class="mono">failure-diagnosis</span> · nie delegiert: destruktive Operationen, Änderungen an der öffentlichen API, Scope über das PRD hinaus, Grenzen und Datenhoheit von Bounded Contexts, Veröffentlichung, Kosten, Dritte</div></div>
 <div class="band"><div class="bl" style="color:var(--new)">Wissen</div><div><span class="mono">knowledge-*</span> · vor einem Format-, Architektur- oder Emissions-Entscheid den Pool lesen · jeder Commit mit <span class="mono">feat:</span> oder <span class="mono">fix:</span> trägt eine Vermerkzeile <span class="mono">Wissen:</span></div></div>
 <div class="band"><div class="bl">Wiederanlauf</div><div><span class="mono">process-resume</span> · eine frische Session findet die aktive <span class="mono">PROGRESS.md</span> (höchstens 60 Zeilen, nur die Hauptsession schreibt sie), beachtet <span class="mono">STOPP:</span>, führt den Preflight aus und nimmt genau einen nächsten Schritt auf · jede Etappe läuft in einer frischen Agent-Session</div></div>
 <div class="band"><div class="bl">Rollen</div><div>Hauptsession = Orchestrator: schreibt Briefe, beobachtet, prüft gegen Ground Truth, baut nichts · Umsetzer = Sub-Agent je Phase, schreibt keine Fortschrittsdatei und keinen Git-Befehl, der den Zustand ändert · Prüfer = eigener Sub-Agent, der nur das Ziel-Artefakt, die Akzeptanzkriterien und den Code sieht · ohne Sub-Agenten: ein frischer Headless-Lauf je Rolle (<span class="mono">claude -p</span>, <span class="mono">codex exec</span>, <span class="mono">agent -p</span>, <span class="mono">copilot -p</span>, <span class="mono">gemini -p</span>)</div></div>
@@ -336,7 +336,8 @@ Der Bereich sagt, wo im Lebenszyklus ein Skill verwendet wird: <code>start</code
   </div>
 
   <div class="area"><h4>design <span>vor dem generierten Code · Profil jardis</span></h4>
-    <div class="sk"><div class="n">design-draft-schema</div><div class="d">Den Inhalt einer <code>Schema.json</code> für den Designer aus einer Domänenidee in Klartext entwerfen</div></div>
+    <div class="sk"><div class="n">design-domain-cut</div><div class="d">Entscheiden, welcher Subdomain und welchem Bounded Context eine Änderung gehört, wo Grenzen verlaufen, wie Kontexte miteinander sprechen und wie Aggregate geschnitten werden, bevor es ein Schema gibt</div></div>
+    <div class="sk"><div class="n">design-draft-schema</div><div class="d">Den Inhalt einer <code>Schema.json</code> für den Designer aus dem Domänenschnitt entwerfen</div></div>
     <div class="sk"><div class="n">design-headless-mcp</div><div class="d">Einen Jardis-Workspace ohne Browser über <code>jardis mcp</code> steuern: Tools, Resources, Fehler-Envelopes</div></div>
     <div class="sk"><div class="n">design-model-capabilities</div><div class="d">Vor der ersten Interviewfrage entscheiden, was modelliert wird: was jedes Jardis-Werkzeug ohne Handcode liefert, was Jardis nicht kann, die Fähigkeitstabelle</div></div>
   </div>
@@ -363,7 +364,7 @@ Der Bereich sagt, wo im Lebenszyklus ein Skill verwendet wird: <code>start</code
 <h3>Ketten <code>prerequisites</code> / <code>next</code> aus dem Skill-Frontmatter</h3>
 <div class="two">
   <div class="layers" style="margin:0"><b>Vorhaben:</b> <span class="mono">process-choose-tier → process-concept → process-write-prd → process-write-plan → process-run-stage → process-verify → process-close → knowledge-record-decision</span></div>
-  <div class="layers" style="margin:0"><b>Andere Ketten:</b> <span class="mono">git-start-branch → git-commit-change → git-push-and-open-pr</span> · <span class="mono">design-draft-schema → generated-code-extend → generated-code-*</span> · <span class="mono">foundation-working-principles → knowledge-maintain-pool → knowledge-record-decision</span> · <span class="mono">code-review-change → git-commit-change</span></div>
+  <div class="layers" style="margin:0"><b>Andere Ketten:</b> <span class="mono">git-start-branch → git-commit-change → git-push-and-open-pr</span> · <span class="mono">design-domain-cut → design-draft-schema → generated-code-extend → generated-code-*</span> · <span class="mono">foundation-working-principles → knowledge-maintain-pool → knowledge-record-decision</span> · <span class="mono">code-review-change → git-commit-change</span></div>
 </div>
 
 <h3>Prüfer-Rollen (Sub-Agent-Definitionen in <code>process-review-board/reviewers/</code>)</h3>
@@ -371,12 +372,12 @@ Der Bereich sagt, wo im Lebenszyklus ein Skill verwendet wird: <code>start</code
 <tr><th style="width:250px">Rolle</th><th style="width:200px">Verwendet von</th><th>Gewählt, wenn</th></tr>
 <tr><td><code>prd-review-skeptic</code></td><td>WAS-Gremium</td><td>immer</td></tr>
 <tr><td><code>prd-review-domain-expert</code></td><td>WAS-Gremium</td><td>das PRD eine Domäne modelliert oder ein Domänen-Entscheid offen ist</td></tr>
-<tr><td><code>prd-review-ddd-strategy</code></td><td>WAS-Gremium</td><td>Kontexte, Domänensprache oder eine öffentliche API geschnitten oder geändert werden</td></tr>
+<tr><td><code>prd-review-ddd-strategy</code></td><td>WAS-Gremium</td><td>Kontexte, Domänensprache oder eine öffentliche API geschnitten oder geändert werden; Pflicht bei neuer Anwendung oder neuem Bounded Context</td></tr>
 <tr><td><code>prd-review-frontend-ux</code></td><td>WAS-Gremium</td><td>das PRD eine Benutzeroberfläche hat</td></tr>
 <tr><td><code>plan-review-architecture</code></td><td>WIE-Gremium</td><td>Standard</td></tr>
 <tr><td><code>plan-review-test-strategy</code></td><td>WIE-Gremium</td><td>Standard</td></tr>
 <tr><td><code>plan-review-packages</code></td><td>WIE-Gremium</td><td>der Plan neue Package-APIs berührt</td></tr>
-<tr><td><code>plan-review-ddd-tactics</code></td><td>WIE-Gremium</td><td>der Plan Aggregate, Value Objects oder Repositories schneidet</td></tr>
+<tr><td><code>plan-review-ddd-tactics</code></td><td>WAS-Gremium; WIE-Gremium nur, wenn der Plan den Schnitt ändert</td><td>Aggregate, Value Objects oder Repositories geschnitten werden</td></tr>
 <tr><td><code>plan-review-php</code></td><td>WIE-Gremium</td><td>der Plan überwiegend aus PHP-Code besteht und Fehlerbehandlung und Randfälle zählen</td></tr>
 <tr><td><code>plan-review-frontend-architecture</code></td><td>WIE-Gremium</td><td>der Plan eine Benutzeroberfläche hat</td></tr>
 <tr><td><code>plan-review-frontend-tests</code></td><td>WIE-Gremium</td><td>der Plan eine Benutzeroberfläche hat</td></tr>
@@ -389,7 +390,7 @@ Der Bereich sagt, wo im Lebenszyklus ein Skill verwendet wird: <code>start</code
 <tr><td><code>open-question-gate</code></td><td><code>process-run-stage</code></td><td>bevor eine Frage den Menschen erreicht</td></tr>
 <tr><td><code>failure-diagnosis</code></td><td><code>process-run-stage</code></td><td>nach RED, wenn der Bericht die Ursache nicht erklärt</td></tr>
 </table>
-<p class="src">Quelle: das Frontmatter der 35 Skills unter <code>skills/</code> und <code>docs/SKILL-FORMAT.md</code> (Bereichs-Präfixe).</p>
+<p class="src">Quelle: das Frontmatter der 36 Skills unter <code>skills/</code> und <code>docs/SKILL-FORMAT.md</code> (Bereichs-Präfixe).</p>
 </section>
 
 <!-- ========================================================= 4 -->
@@ -403,7 +404,7 @@ your-project/
 │     <span class="t-now">+ zusammengeführte AGENTS.md der Jardis-Vendor-Packages</span>   <span class="t-c">Warnung über 32.768 Bytes (Codex)</span>
 ├── <span class="t-now">CLAUDE.md</span>                         <span class="t-c">verwalteter Block: importiert @AGENTS.md</span>
 ├── .claude/
-│   ├── skills/&lt;name&gt;/SKILL.md          <span class="t-c">35 mitgelieferte Skills (25 im Profil core) + Vendor-Skills · Claude Code, Copilot</span>
+│   ├── skills/&lt;name&gt;/SKILL.md          <span class="t-c">36 mitgelieferte Skills (25 im Profil core) + Vendor-Skills · Claude Code, Copilot</span>
 │   ├── skills/.jardis-managed.json     <span class="t-c">Manifest: jeder Skill-Ordner, den das Plugin installiert hat</span>
 │   ├── <span class="t-now">agents/&lt;role&gt;.md</span>                <span class="t-c">Prüfer-Agent-Dateien (Claude Code)</span>
 │   └── .jardis-backup/                 <span class="t-c">Kopien von Ordnern, die vom verwalteten Zustand abwichen</span>
@@ -434,7 +435,7 @@ your-project/
 <h3>Konfiguration <code>composer.json</code></h3>
 <pre class="tree" style="white-space:pre;font-size:11.5px">"extra": { "jardis/dev-skills": {
     "bundled-skills": true,
-    <span class="t-c">// standardmäßig die Skills des Profils (35 bei jardis, 25 bei core); eine Liste oder include/exclude schränkt ein</span>
+    <span class="t-c">// standardmäßig die Skills des Profils (36 bei jardis, 25 bei core); eine Liste oder include/exclude schränkt ein</span>
     <span class="t-c">// foundation-* und process-* werden immer installiert</span>
     "git-rules": true,
     <span class="t-c">// "delegated": die Session committet selbst, Merge und Push bleiben beim Menschen; false entfernt die Git-Sätze aus dem Router</span>

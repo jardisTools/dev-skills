@@ -76,7 +76,7 @@ Run the design board exactly once per undertaking, on the plan, blind and in par
 
 - Default: two roles, architecture and test strategy.
 - Add the packages role only when the plan touches new package APIs; it then consults `packages-find-existing` instead of loading a battery of package skills.
-- Add a further role only with a reason from the nature of the work, such as tactical domain design or a user interface.
+- Add a further role only with a reason from the nature of the work, such as a plan that changes the cut of the aggregates (tactical domain design, Jardis projects only) or a user interface.
 - Where the tool cannot run agents in parallel, run the roles one after another, each in a fresh context.
 
 Merge the answers into one list, rule on every finding (work it into the plan or reject it with a reason) and send every finding that names a fork or open decision to the human. Working the findings into the plan is the gate; there is no second run.

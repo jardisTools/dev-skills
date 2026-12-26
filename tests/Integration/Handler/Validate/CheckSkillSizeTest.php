@@ -146,10 +146,10 @@ final class CheckSkillSizeTest extends TestCase
     public function testSkillPathWithGlobMetacharactersStillFindsLeaves(): void
     {
         $path = $this->project->writeFile('[proj]/skills/some-skill/SKILL.md', self::HEAD . "Body.\n");
-        $this->project->writeFile('[proj]/skills/some-skill/reference/big.md', $this->contentOfBytes(30721));
+        $this->project->writeFile('[proj]/skills/some-skill/reference/big.md', $this->contentOfBytes(16385));
 
         self::assertSame(
-            ['reference/big.md: 30721 bytes exceeds the leaf cap of 30720'],
+            ['reference/big.md: 16385 bytes exceeds the leaf cap of 16384'],
             (new CheckSkillSize())($path),
         );
     }
@@ -157,7 +157,7 @@ final class CheckSkillSizeTest extends TestCase
     public function testLeafAtTheLeafCapPasses(): void
     {
         $path = $this->writeSkillMd(self::HEAD . "Body.\n");
-        $this->writeLeaf('small.md', $this->contentOfBytes(30720));
+        $this->writeLeaf('small.md', $this->contentOfBytes(16384));
 
         self::assertSame([], (new CheckSkillSize())($path));
     }
@@ -202,11 +202,38 @@ final class CheckSkillSizeTest extends TestCase
     public function testLeafOverTheLeafCapFails(): void
     {
         $path = $this->writeSkillMd(self::HEAD . "Body.\n");
-        $this->writeLeaf('big.md', $this->contentOfBytes(30721));
-        $this->writeLeaf('small.md', $this->contentOfBytes(30720));
+        $this->writeLeaf('big.md', $this->contentOfBytes(16385));
+        $this->writeLeaf('small.md', $this->contentOfBytes(16384));
 
         self::assertSame(
-            ['reference/big.md: 30721 bytes exceeds the leaf cap of 30720'],
+            ['reference/big.md: 16385 bytes exceeds the leaf cap of 16384'],
+            (new CheckSkillSize())($path),
+        );
+    }
+
+    public function testNamedExceptionLeafHasItsOwnCap(): void
+    {
+        $skill = 'skills/design-model-capabilities/';
+        $path  = $this->project->writeFile($skill . 'SKILL.md', self::HEAD . "Body.\n");
+        $this->project->writeFile($skill . 'reference/process.md', $this->contentOfBytes(30720));
+
+        self::assertSame([], (new CheckSkillSize())($path));
+
+        $this->project->writeFile($skill . 'reference/process.md', $this->contentOfBytes(30721));
+
+        self::assertSame(
+            ['reference/process.md: 30721 bytes exceeds the leaf cap of 30720'],
+            (new CheckSkillSize())($path),
+        );
+    }
+
+    public function testExceptionHoldsOnlyForTheNamedLeafOfTheNamedSkill(): void
+    {
+        $path = $this->writeSkillMd(self::HEAD . "Body.\n");
+        $this->writeLeaf('process.md', $this->contentOfBytes(16385));
+
+        self::assertSame(
+            ['reference/process.md: 16385 bytes exceeds the leaf cap of 16384'],
             (new CheckSkillSize())($path),
         );
     }
