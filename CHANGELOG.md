@@ -4,6 +4,12 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.56.0] - 2026-12-26
+
+### Added
+- Skill `design-domain-cut` (profile `jardis`, zone `pre`): which subdomain and bounded context owns a change, where boundaries run, how contexts and external systems talk, and how aggregates are cut, before a schema exists. It covers a feature or a bug in short form and the cut of a new application, names the result to write down and what only the human decides (`reference/boundaries.md`, `reference/relationships.md`, `reference/aggregates.md`).
+- `start-orientation`: the routing table points to `design-domain-cut`.
+
 ## [1.55.0] - 2026-12-22
 
 ### Added

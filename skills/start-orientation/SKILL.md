@@ -79,6 +79,7 @@ cover how to obtain it (no Packagist/binary distribution exists for the Builder 
 | I want to… | Skill |
 |---|---|
 | Check if a Jardis package already covers something before I build it myself | `packages-find-existing` |
+| Decide which subdomain and bounded context owns a change, cut a new application, relate BCs, cut an aggregate — before schema and design | `design-domain-cut` |
 | Design a `Schema.json`'s content from a domain idea, no database yet, and hand it to an authoring door (MCP `import_schema` / UI schema import) | `design-draft-schema` |
 | Extend generated Command/Handler/Action code; understand the hermetic Aggregate tree, `$bc->{agg}()`, V1–V13 | `generated-code-extend` |
 | Know what a request already guarantees before writing a node body, event-handler body, Closure or Service — the five stations, the reliance list, the order of means, signs of a superfluous node | `generated-code-request-path` |
