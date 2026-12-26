@@ -108,6 +108,7 @@ These go to the human directly and are never delegated:
 - scope beyond the PRD
 - a contradiction of the PRD's wording
 - everything that changes the target picture or a visible surface (send the picture with it)
+- the boundary of a bounded context, which context owns a datum, a door to the outside, whether a rule holds at once or later, and quantities on which the cut depends
 - everything about publication, cost or third parties
 
 Technical facts are derived or stopped, never guessed.

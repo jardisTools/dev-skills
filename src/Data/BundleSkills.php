@@ -16,6 +16,7 @@ final class BundleSkills
     /** @var list<string> */
     public const NAMES = [
         'code-review-change',
+        'design-domain-cut',
         'design-draft-schema',
         'design-headless-mcp',
         'design-model-capabilities',
