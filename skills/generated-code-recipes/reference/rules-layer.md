@@ -4,6 +4,8 @@
 
 A Rule is a synchronous, endpoint-bound yes/no guard — for an existing-data check that must run before a Command, not for anything multi-step or side-effecting (that stays a Process). Declared in `Closures.json` (BC-level, sibling of Process/): a catalog entry (name, optional Policy reference) plus a binding (which Command, ordered chain; whether the command is reachable from outside is the stance of its row in `Doors.json`, not a switch of the binding).
 
+**A Rule holds only at the commands it is bound to.** Bind it to every command that can break the rule, child commands and `Update{Root}` included: a limit over children is also broken by raising a child value or lowering the limit. One catalog entry with only an `aggregate` input can stand in the chain of several commands (not Create); with a `command` input it serves that one command. The Rule sees the state before the write: add the change itself.
+
 **Where the catalog entry comes from.** You author it in the Closure-Editor (`…/closures/{name}/{closure|code}`, reached from the model list's "Neu ▾" (New) or the "Closure andocken ▾" (attach Closure) guard-chain menu on the Aggregate's "API" tab) or headless via MCP `save_closures` — never by hand-editing `Closures.json`. Before writing `__invoke()`, pull the ready-composed work package: the MCP Resource template `jardis://closures/{domain}/{subdomain}/{bc}/{name}/work` (same JSON over `GET /api/closures/{domain}/{subdomain}/{bc}/{name}/work`) hands you the free-text task, the contract/signature, `uses`/`reads` call recipes, the path of the test you write from `examples[]` (`files.test`, with `testExists` and `runTest`), and `body: "offen"`/`"geschrieben"` telling you whether the stub still throws `Not implemented`.
 
 ```php
