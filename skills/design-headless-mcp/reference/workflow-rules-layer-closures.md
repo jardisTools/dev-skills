@@ -1,11 +1,10 @@
 #### Continuation §2 — Rules-Layer and Closures
 
 **Rules-Layer — full MCP parity:** a BC's `Closures.json`
-(the Rule catalog + per-Command bindings that guard writes between the aggregate and its process,
-`generated-code-extend`) is fully MCP-reachable, same as every step of the workflow (the `workflow-*` leaves) — no browser-only
-capability here. Child commands included: every `erm: many` child's `Add{Singular}` / `Update{Singular}` /
+(the Closure catalog + per-Command bindings) is fully MCP-reachable. What the four kinds do, where each acts and how a rejection
+answers (422): `design-model-capabilities/reference/closures.md`. Child commands included: every `erm: many` child's `Add{Singular}` / `Update{Singular}` /
 `Remove{Singular}` appears in the `catalog` Resource (with `httpMethod` and `target`) and is opened through
-its stance row in `Doors.json` (`save_doors`) exactly like a root command — no browser-only step. `save_closures` answers lean: findings and `newMtime`, not the saved catalog/bindings — pass `echo: true` to get
+its stance row in `Doors.json` (`save_doors`) exactly like a root command. `save_closures` answers lean: findings and `newMtime`, not the saved catalog/bindings — pass `echo: true` to get
 them echoed back, or read the stored content through the closures Resource. `save_closures` persists the catalog+bindings document (LockedSave — a
 `CONFLICT` means the on-disk file moved under you, same mtime/force pattern as `save_aggregate`).
 The `catalog` is merged **by entry name**: a sent entry is added or replaced as a whole (no field
@@ -15,8 +14,28 @@ in `removed`; `replace: true` without a `catalog` is a 400. `delete_closure` rem
 `bindings` and `validationOverrides` are **not** merged by entry: a sent map replaces the stored one
 (unbinding by omission), an omitted one stays. `validate_closures` composes the same way (incl.
 `replace`) and predicts the following Save;
-Catalog entries: `reads: []` / `examples: []` clear the stored list, an omitted key keeps it;
-a declared `messageKey` is binding (the 422 carries exactly this catalog key; the `reject()` argument in the body is not taken over) and is never cleared — omitted or `""` keeps the stored key, and an empty one on a
+**Entry form.** The map key is the class name (PascalCase); `input` and `output` are mandatory:
+```json
+{"catalog": {
+  "OrderNotShipped": {
+    "description": "Judges whether an order is not shipped yet.",
+    "input": [{"name": "root", "type": {"kind": "aggregate", "name": "Order"}}],
+    "output": {"type": "verdict"}, "messageKey": "ordering.orderAlreadyShipped",
+    "examples": [{"name": "rejectsWhenShipped", "given": {"root": {"status": "shipped"}}, "expect": "reject"}]},
+  "OrderMayBeRemoved": {
+    "input": [{"name": "root", "type": {"kind": "aggregate", "name": "Order"}}],
+    "output": {"type": "verdict"}, "compose": "all", "uses": ["OrderNotShipped"]}},
+ "bindings": {"RemoveOrder": {"chain": ["OrderMayBeRemoved"]}}}
+```
+- `input[]`: 0..n of `{name, type: {kind, name, optional?, list?}}`, `kind` one of `command` (named by its row, `Create{Agg}`), `aggregate` (`{Agg}`, or `{Agg}.{entityKey}` only for a calculation at a column), `scalar` (column type, never `enum`), `valuelist`; all of the own BC (`V-RULE-10`, `V-RULE-19`).
+- `output`: `{type, optional?, list?}`, `type` is `verdict` or a column type without `enum`. `messageKey` (`{bc}.{cause}`) only with `verdict` (`V-RULE-20`).
+- `kind`: only `"service"` (Domain Service: no `verdict`, no `compose`, bound nowhere, `V-RULE-25`); omitted on a later save it stays.
+- A set (`compose: "all"`) has at least one member in `uses`, no set inside, every member with the same input as the set (`V-RULE-12`, `-13`, `-17`), and no `reads`, `messageKey` or `examples` of its own.
+- `reads[]`: `{query, needs?, binds?}`. `examples[]`: `{name, given, reads?, uses?, expect}`, `name` lowerCamel and unique, `given` = the declared inputs, `reads` covers every declared read, `expect` = `pass`/`reject` or the value.
+- `bindings`: the key is the command's row (`Create{Agg}`, never the bare aggregate name, `V-DOOR-0`). A chain link has output `verdict`, at most one `command` input (that command), at most one `aggregate` input (not on Create), no scalar/valuelist input (`V-RULE-11`), and occurs once after flattening the sets (`V-RULE-15`).
+
+Catalog entries on a later save: `reads: []` / `examples: []` clear the stored list, an omitted key keeps it;
+a declared `messageKey` is never cleared — omitted or `""` keeps the stored key, and an empty one on a
 verdict closure without `compose` is derived as `{lcfirst(bc)}.{lcfirst(name)}`. Bindings: omit a
 command's entry to leave it unbound; `chain: []` is a deliberately empty guard (the guard class is
 still generated, the drift report lists it as an empty chain).
@@ -47,16 +66,13 @@ carries no dev-body, and duplicating a Rule-Set's member never enters the copy i
 Inspect `jardis://closures/{domain}/{subdomain}/{bc}/usage` before a real rename/delete — the same
 bindings/processes lists travel back in the response's `consequences` field either way.
 
-**Writing a Closure body — start from the `…/work` work package.** A Closure catalog entry
-declares **0..n** typed `input[]` parameters (`command`/`aggregate`/`scalar`/`valuelist`) and one
-`output` that is either `verdict` or a plain scalar — not just a single guard-bound
-`command`/`aggregate` input with a `verdict` output. Before writing (or asking an AI to write) a
+**Writing a Closure body — start from the `…/work` work package.** Before writing (or asking an AI to write) a
 Closure's `__invoke` body, read the per-Closure Resource template
 `jardis://closures/{domain}/{subdomain}/{bc}/{name}/work` — it composes everything needed for that
 one Closure on a single call, assembled purely from already-saved catalogs (Closures.json,
 Queries.json, the aggregate/command catalog, ValueLists.json, usage), no second source of truth:
 `task` (a plain-language brief), `contract` (description, the exact `__invoke` signature, each
-input's PHP type, the output's type plus its pass/reject or return shape, `output.rejectNote` when the entry declares a `messageKey` (the 422 carries that catalog key, not the one passed to `reject()`), `policyRef`, `examples`),
+input's PHP type, the output's type plus its pass/reject or return shape, `output.rejectNote` when the entry declares a `messageKey`, `policyRef`, `examples`),
 `files` (the stub path plus `stubExists`, the path of the test you write from `examples[]` plus `testExists` — both
 Go-derived facts, true only when that file was actually found on disk —, and how to run the
 test), `uses`/`reads` (every composed Closure / readable query, each with its own signature and

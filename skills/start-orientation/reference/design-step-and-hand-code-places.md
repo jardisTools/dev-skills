@@ -13,13 +13,16 @@
    dedicated AI skill for this step. Drive the same step headless
    instead via `jardis mcp` → `design-headless-mcp`.
 
-Hand code has exactly these places; the full table with allowed dependencies is `generated-code-extend` §10:
+Hand code has exactly these places; the full table with allowed dependencies is `generated-code-extend/reference/ablage.md` (§10):
 
 ```
 {BC}/
 ├── Model/{Agg}/                                 generated, never edited
 ├── Process/{Name}/Command/Handler/Action/{Node}.php   node body (hand; a Rule or Event node is generated whole)
+├── Process/{Name}/Event/Handler/{Event}Handler.php    event-handler body (hand)
 ├── Closure/{Name}.php                           rule / closure body (hand)
-└── Service/{Name}.php                           Domain Service (hand)
+└── Service/{Name}.php                           Domain Service body (hand)
 App/                                             delivery only, no domain logic (App/middleware.php is regenerated)
 ```
+
+A `v{N}/` directory beside a stub class holds its version variant (body by hand).

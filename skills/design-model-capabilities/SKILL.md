@@ -33,30 +33,22 @@ Navigation: one leaf per topic under `reference/` (the per-tool sections §2.1�
 | Question the leaf answers | Leaf |
 | --- | --- |
 | Which Schema.json column or index setting yields which validator, key or stamp (type, nullable, length, unique, auto, enum, default, name conventions, PK/FK)? | reference/schema.md |
-| Which aggregate setting (erm, source, relates, required, adopt, depend, identifier, computed, eventIdentifier, orderBy, nesting, size) yields which generated behaviour, and what do the `tenant`/`user` markers, the per-record `access` statement and `writeOnly` do? | reference/aggregate-settings.md |
+| Which aggregate setting (erm, source, relates, required, adopt, depend, identifier, computed, eventIdentifier, orderBy, nesting, size) yields which generated behaviour, and what do the `tenant`/`user` markers and `writeOnly` do? | reference/aggregate-settings.md |
+| How are the records of an aggregate protected per person (`access`, the number per root table, groups, sharing at creation, 403/404)? | reference/aggregate-access.md |
 | Which commands does an aggregate tree yield, with which fields, answers and facade doors? | reference/aggregate-commands-and-answers.md |
 | How are value lists bound, and how is a property renamed (field map)? | reference/value-lists-and-field-map.md |
-| What can a declared query express (joins, parameters, where/op, chain, limit, total, "my records"), and what do the door stances of `Doors.json` do? | reference/queries-and-doors.md |
+| What can a declared query express (joins, parameters, where/op, chain, limit, total, "my records"), and what do the door stances and the access rows (share a record) of `Doors.json` do? | reference/queries-and-doors.md |
 | Which process and node settings exist (input types, node kinds, edges, rejects, gives, end node, reads, access statement)? | reference/process-settings.md |
 | What can a node NOT do: what does the process validator refuse, per node kind, for every node and for the end node? | reference/process.md |
-| When and how is a Closure (rule, value, set) declared, bound and answered (422)? | reference/closures.md |
+| When and how is a Closure (rule, value, set, Domain Service) declared, bound and answered (422)? | reference/closures.md |
 | Which strategic elements (manifests, planned BC, BC canvas ("Steckbrief"), glossary, context map) and tooling surfaces (stack, build, reading, studios, human-only handles) exist? | reference/strategic-and-tooling.md |
 | What does the mandatory capability table (§4) look like when it is filled in? | reference/capability-table-example.md |
 
 #### Continuation 2.9 — where the hand code sits
 
-Where the hand code sits (full table: `generated-code-extend` §10):
+The one table of places and allowed dependencies is `generated-code-extend/reference/ablage.md` (§10); as a tree: `start-orientation/reference/design-step-and-hand-code-places.md`.
 
-```
-{BC}/
-├── Model/{Agg}/                                 generated, never edited
-├── Process/{Name}/Command/Handler/Action/{Node}.php   node body (hand; a Rule or Event node is generated whole)
-├── Closure/{Name}.php                           rule / closure body (hand)
-└── Service/{Name}.php                           Domain Service (hand)
-App/                                             delivery only, no domain logic (App/middleware.php is regenerated)
-```
-
-A capability that is missing is not replaced by hand code: extend the model and rebuild; if nothing carries it, stop and tell the human what is missing. When working on Jardis itself, additionally build it in the package or generator. If the human explicitly instructs another way, follow it (the responsibility is theirs), after saying once that it departs from the model way and noting the departure in the code or the project.
+A capability that is missing is not replaced by hand code: extend the model and rebuild; if nothing carries it, stop and tell the human what is missing, and build nothing of your own beside it. Another way only on the human's explicit instruction (`start-orientation` §1 (c)).
 
 ### 3. What Jardis does NOT have — do not plan for it
 
@@ -101,12 +93,12 @@ Rows without a Jardis capability name are not allowed. "Deliberately not used" n
 
 - §1, §2 → „1. The law“, „2. Per tool — what you get without writing code“ (this index; §2.1–§2.9 below)
 - §2.1 → „2.1 Schema (column and index settings)“ (schema)
-- §2.2 → „2.2 Aggregate (designer graph)“ (aggregate-settings, aggregate-commands-and-answers)
+- §2.2 → „2.2 Aggregate (designer graph)“ (aggregate-settings, aggregate-access, aggregate-commands-and-answers)
 - §2.3, §2.7 → „2.3 Value lists“, „2.7 Field map“ (value-lists-and-field-map)
-- §2.4 → „2.4 Queries“, incl. „2.4a Door stances“ (queries-and-doors)
+- §2.4 → „2.4 Queries“, incl. „2.4a Door stances“, „2.4b Access rows“ (queries-and-doors)
 - §2.5 → „2.5 Process“ (process-settings; the zone „What a node cannot do“ in process)
 - §2.6 → „2.6 Closures (rules, values, sets)“ (closures)
-- §2.8, §2.9 → „2.8 Strategic layer“, „2.9 Tooling surfaces and hand-code surfaces“ (strategic-and-tooling; the hand-code tree of §2.9 is in this index)
+- §2.8, §2.9 → „2.8 Strategic layer“, „2.9 Tooling surfaces and hand-code surfaces“ (strategic-and-tooling); „Continuation 2.9 — where the hand code sits“ (this index)
 - §3 → „3. What Jardis does NOT have — do not plan for it“ (this index)
 - §4 → „4. Mandatory artefact form“ (this index; example in capability-table-example)
 - §5, §6 → „5. Reading order before the first interview“, „6. Reference“ (this index)
