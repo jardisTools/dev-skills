@@ -46,10 +46,9 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 | I need the HTTP route of a command or process, or ask why a command is not exposed or has no `Remove` (§1, continued) | reference/route-convention.md |
 | I ask what a term means: public surface, kernel seam, Context family, Closure, `aggregate` input, Guard (§1, continued) | reference/vocabulary-glossary.md |
 | I need path, file mode and purpose of a generated class of domain, BC or aggregate (facades, FieldMap, Rule stub, Guard), or the AI path of a Rule with an existing-data check (§1, continued) | reference/generated-class-table.md |
-| I need the same for a process: DTO, orchestrator, node, event, event handler, Service stub (§1, continued) | reference/process-class-table.md |
+| I need the same for a process: process facade (`{BC}Process`, outcomes, process stance), DTO, orchestrator, node, event, event handler, Service stub (§1, continued) | reference/process-class-table.md |
 | I ask what a rebuild or a rename keeps: ForceOverwrite, CreateIfNotExists, `@node-id` body-preserve, the Rule-stub merge, the test scaffold (§1, §2, continued) | reference/file-modes.md |
 | I read an aggregate: the aggregate facade, the read base (`get<Agg>ById`, `ByIds`, `By<Key>`), the data block in PHP, per-record access, tenant/user markers, the bulk-read recipe (§1, continued) | reference/read-base-data-block-and-markers.md |
-| I need the mechanics of the process facade (`{BC}Process`, outcomes, process stance) or the BC facade (caches nothing) (§1, continued) | reference/process-and-bc-facade.md |
 | I have a concrete need ("I need to…") and look for the artefact that carries it: the decision tree (§4) | reference/decision-tree.md |
 | I ask where a change to generated code goes, the new-code locations or the implementation levels (§2, §5, §6) | reference/customization-and-places.md |
 | I construct or read a `DomainResponse`: status codes, the Rules-Layer status staircase, `addError`, the result helpers (§7) | reference/domain-response.md |
@@ -59,7 +58,7 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 ### Zitate §N (citation targets)
 
 - §0 → „0. DDD positioning“ (ddd-positioning-and-layout)
-- §1 → „1. Generated baseline — Platform-free hermetic layout“ (ddd-positioning-and-layout, route-convention, vocabulary-glossary, generated-class-table, process-class-table, file-modes, read-base-data-block-and-markers, process-and-bc-facade)
+- §1 → „1. Generated baseline — Platform-free hermetic layout“ (ddd-positioning-and-layout, route-convention, vocabulary-glossary, generated-class-table, process-class-table, file-modes, read-base-data-block-and-markers)
 - §2 → „2. Where customization goes — the aggregate has no edit slot“ (customization-and-places, file-modes)
 - §3 → „3. Prohibitions (V1–V13)“ (this index)
 - §4 → „4. Decision tree — "I need to…"“ (decision-tree)
@@ -78,6 +77,6 @@ The order of work for a change to a Jardis domain. Each step has one skill; do n
 1. **Model.** Express the change in the model first (schema, aggregate, process, queries, closures), through the authoring doors. → `design-headless-mcp`, `design-draft-schema`.
 2. **Check.** Validate the model before building; fix findings in the model, never in the output. → `design-headless-mcp` (the `validate_*` tools).
 3. **Build.** Generate the code; the hermetic tree is overwritten on every build (§2). → `design-headless-mcp`.
-4. **Hand code.** Fill the stubs the build produced — node bodies, event-handler bodies, Closure/Rule bodies, `{BC}/Service/` — at the places of §10, using only Jardis artefacts (a third-party library only by the way of §4). What fits no stub is a question to the model, the modeller's step: stop at the stub and report it to the modeller, who extends the model and rebuilds; then the new stubs are filled. If nothing remains, stop and tell the human what is missing; no substitute in the project outside the places of §10 (§10, "If the stubs and the model do not carry it"). When working on Jardis itself, the missing capability is additionally built in the package or generator. → this skill, §5 and §6; recipes in `generated-code-recipes`.
+4. **Hand code.** Fill the stubs the build produced — node bodies, event-handler bodies, Closure/Rule bodies, `{BC}/Service/` — at the places of §10, using only Jardis artefacts (a third-party library only by the way of §4). What fits no stub: stop at the stub and report it to the modeller, no substitute of your own (§10, "If the stubs and the model do not carry it"). → this skill, §5 and §6; recipes in `generated-code-recipes`.
 5. **Tests.** Test behaviour through the doors, with the generated scaffold. → `foundation-testing` §6.
 6. **QA.** Run the gates of the project profile, model checks first, then the gates. → `process-run-stage` §7.
