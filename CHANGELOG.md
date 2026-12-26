@@ -19,11 +19,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `process-review-board`: the strategic DDD role is mandatory for a new application or bounded context and also checks data ownership, relationships and boundary variants; the tactical DDD role reviews the PRD, and the plan only if it changes the cut.
 - `open-question-gate`, `process-run-stage`: context boundaries, data ownership, doors to the outside, rule timing and quantities that decide the cut are never delegated; a general permission to go on alone does not cover them.
 - `design-draft-schema`, `design-headless-mcp`: schema and aggregate root follow from the decided cut, not the other way round. Foreign keys link parent and child inside an aggregate; a reference to another aggregate is by default a plain business-key column, to another bounded context never a foreign key.
+- Every reference leaf is at most 16 KB (one named exception, `design-model-capabilities/reference/process.md`), so a question costs at most the index (12 KB) plus one leaf. `generated-code-extend`, `generated-code-recipes`, `design-model-capabilities` and `start-orientation` are split; `generated-code-extend/reference/process-and-bc-facade.md` went into `process-class-table.md` and `generated-class-table.md`.
+- Facts that stood in several skills now stand once: hand-code places in `generated-code-extend` section 10, failure forms in `generated-code-workflow-api/reference/answer-and-failure-forms.md`, the success answer of a process in `generated-code-recipes/reference/process-answer.md`, the effect of aggregate markers, doors and closures in `design-model-capabilities`; `design-headless-mcp` keeps the input form.
+- `make validate-skills` fails when a leaf exceeds 16,384 bytes and when a skill text points to a leaf or bundle skill that does not exist (`CheckSkillReferences`).
 - `design-model-capabilities`: the number of tables is no criterion for splitting an aggregate; an existence closure works only within the own bounded context.
 
 ### Fixed
 - Rule V6 in `generated-code-extend`, `generated-code-request-path` and `generated-code-recipes`: a process node reaches a foreign bounded context through a Domain Service, an event-handler body calls its doors directly.
 - `generated-code-extend`: the event handler, not a listener in `App/**`, keeps the key figures of another bounded context current; aggregate structure and invariants point to `design-domain-cut`.
+- A 500 answers with empty `data` and empty `errors`, the cause is in the log; the Create door answers 201; date values leave as `Y-m-d`; blanks only count as empty; a process answer is cut per outcome at the facade.
+- `design-model-capabilities`, `design-headless-mcp`: conditions of `V-CALC-1`, `V-TENANT-2`, `V-TENANT-4`, `V-ACCESS-3` and `V-DOOR-2`; the closure kind `service` is bound nowhere; the form of a closure catalog entry and binding is given with an example.
 
 ## [1.55.0] - 2026-12-22
 
