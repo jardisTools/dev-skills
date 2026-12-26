@@ -47,7 +47,7 @@ Before changing test or code:
 2. What ACTUALLY happens? Debug output, read involved code.
 3. Decide:
    - Behaviour correct → adapt test, comment why old expectation was wrong.
-   - Behaviour wrong → fix bug, test stays.
+   - Behaviour wrong → first ask whether this place should have the job at all: if another place already does it, remove the code here; otherwise fix the bug. The test of the behaviour stays.
 
 **Forbidden:**
 

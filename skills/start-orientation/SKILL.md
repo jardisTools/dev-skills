@@ -25,12 +25,12 @@ that) would only fragment the routing table this skill exists to provide.
 (c) The way is model, generate, program; there is no other. Phase 1 models through the tools and writes no body; phase 2 starts only once the generated code is completely built and writes only into the stubs. Jardis generates the frame and the stubs; you implement at the stub from its description. Phase 2 never changes the model: for what fits no stub, stop at the stub and report it to the modeller, who extends the model and rebuilds; then the new stubs are filled. If you find no way, first ask the question of the cut (which building block carries it: a bounded context of its own, aggregate, process, query, closure). If nothing remains, stop and tell the human in the project what is missing; build nothing of your own beside it. There is no interim and no workaround: hand code stays in the hand-code places (`generated-code-extend` section 10) and uses Jardis artefacts only (a third-party library only by the way of `generated-code-extend` section 4). If the human explicitly instructs another way, follow it (the responsibility is theirs), after saying once that it departs from the model way and noting the departure in the code or the project. The rule is the same for apps and for Jardis' own projects; building the capability in the package or generator first is additionally the way of the Jardis developer.
 (d) Capability catalogs: `packages-find-existing` (packages), `design-model-capabilities` (model).
 
-The lifecycle of a Jardis project runs **packages → schema → design → code**:
+The lifecycle of a Jardis project runs **domain cut → packages → schema → design → code**:
 
-
+0. **Domain cut** — subdomains, bounded contexts, relationships and aggregates, before any table exists; for a feature or bug the short form: whose rule is it? → `design-domain-cut`.
 1. **Discover** — before hand-building any infrastructure piece (cache, queue, HTTP client,
    validation, …), check whether a Jardis package already covers it. → `packages-find-existing`.
-2. **Schema** — model the domain's tables from a plain-text idea, or introspect an existing
+2. **Schema** — derive the domain's tables from the decided cut, or introspect an existing
    database. → `design-draft-schema`.
 3. **Design** — before the interview, concept or PRD, read `design-model-capabilities`: it names what every Jardis tool delivers without hand code and the capability table every concept and PRD carries. Then draw Aggregates, Processes, and declarative read Queries in the Jardis Designer
    (`jardis ui`). Queries (`Queries.json`) are the fourth designer,
@@ -80,7 +80,7 @@ cover how to obtain it (no Packagist/binary distribution exists for the Builder 
 |---|---|
 | Check if a Jardis package already covers something before I build it myself | `packages-find-existing` |
 | Decide which subdomain and bounded context owns a change, cut a new application, relate BCs, cut an aggregate — before schema and design | `design-domain-cut` |
-| Design a `Schema.json`'s content from a domain idea, no database yet, and hand it to an authoring door (MCP `import_schema` / UI schema import) | `design-draft-schema` |
+| Design a `Schema.json`'s content from the decided cut, no database yet, and hand it to an authoring door (MCP `import_schema` / UI schema import) | `design-draft-schema` |
 | Extend generated Command/Handler/Action code; understand the hermetic Aggregate tree, `$bc->{agg}()`, V1–V13 | `generated-code-extend` |
 | Know what a request already guarantees before writing a node body, event-handler body, Closure or Service — the five stations, the reliance list, the order of means, signs of a superfluous node | `generated-code-request-path` |
 | Wire generated Commands/Queries into an HTTP/CLI/queue/worker transport layer | `generated-code-wire-transport` |

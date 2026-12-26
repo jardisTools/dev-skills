@@ -5,7 +5,7 @@ zone: pre
 persona: A
 profile: jardis
 prerequisites: [foundation-working-principles]
-next: [design-model-capabilities, design-headless-mcp]
+next: [design-draft-schema, design-model-capabilities, design-headless-mcp]
 ---
 
 This skill guides the thinking. Which tool setting carries a decision is in `design-model-capabilities`, how to store it in `design-headless-mcp`.

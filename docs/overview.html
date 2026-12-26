@@ -152,7 +152,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
   <div class="tier"><b>0 Answer</b>question, explanation, typo<div class="how">no process, answer directly</div></div>
   <div class="tier"><b>1 Single action</b>one thing, one place, no open decision<div class="how">the main session does it itself · hygiene: update the docs, test changed logic, run only the gates the change touches, read the diff back</div></div>
   <div class="tier"><b>2 Small assignment</b>big, loud or isolated <i>or</i> several subtasks<div class="how">one sub-agent per subtask · the main session keeps the task list and verifies against ground truth, it does not implement · hygiene as in 1</div></div>
-  <div class="tier t3"><b>3 Undertaking</b>open decision, dependent steps, new architecture, public API, data, security<div class="how">stages below · when in doubt the lower tier · a tier-3 criterion that shows up decides for tier 3</div></div>
+  <div class="tier t3"><b>3 Undertaking</b>open decision, dependent steps, new architecture, new or moved bounded-context boundary, public API, data, security<div class="how">stages below · when in doubt the lower tier · a tier-3 criterion that shows up decides for tier 3</div></div>
 </div>
 <div class="down">▼</div>
 
@@ -182,7 +182,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
   <div class="rl r-chk">Reviewer</div>
   <div class="r-chk">Before anything new: what the environment already does<br><span class="mono">existing-capability-check</span></div>
   <div class="r-chk none">—</div>
-  <div class="r-chk">Skeptic always, further roles only with a reason (domain, DDD strategy, frontend UX) · blind, in parallel · one merged list</div>
+  <div class="r-chk">Skeptic always, further roles only with a reason (domain, DDD strategy, DDD tactics, frontend UX) · blind, in parallel · one merged list</div>
   <div class="r-chk none">—</div>
   <div class="r-chk">Default two roles: architecture, test strategy · packages only for new package APIs · more only with a reason</div>
   <div class="r-chk">Code review per phase (<span class="mono">code-review-change</span>) · open-question gate · failure diagnosis</div>
@@ -203,7 +203,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
 </div>
 
 <div class="band"><div class="bl">Stage loop</div><div>Per phase: brief → implementer (fresh session) → commit. Per stage: verifier → QA gates → sight gate → head update → merge. After RED: <b>one</b> fix run and <b>one</b> follow-up run of the verifier, then <span class="mono">STOPP:</span> in the progress head.</div></div>
-<div class="band"><div class="bl" style="color:#b91c1c">Failure path</div><div><b>A</b> recoverable → one fresh retry · <b>B</b> answerable question → open-question gate (<span class="mono">open-question-gate</span>; the answer is derived from PRD, target picture, constitution and code) · diagnosis by <span class="mono">failure-diagnosis</span> · never delegated: destructive operations, public API changes, scope beyond the PRD, publication, cost, third parties</div></div>
+<div class="band"><div class="bl" style="color:#b91c1c">Failure path</div><div><b>A</b> recoverable → one fresh retry · <b>B</b> answerable question → open-question gate (<span class="mono">open-question-gate</span>; the answer is derived from PRD, target picture, constitution and code) · diagnosis by <span class="mono">failure-diagnosis</span> · never delegated: destructive operations, public API changes, scope beyond the PRD, boundaries and data ownership of bounded contexts, publication, cost, third parties</div></div>
 <div class="band"><div class="bl" style="color:var(--new)">Knowledge</div><div><span class="mono">knowledge-*</span> · read the pool before a format, architecture or emission decision · every <span class="mono">feat:</span> and <span class="mono">fix:</span> commit carries a <span class="mono">Wissen:</span> note line</div></div>
 <div class="band"><div class="bl">Resume</div><div><span class="mono">process-resume</span> · a fresh session finds the active <span class="mono">PROGRESS.md</span> (at most 60 lines, only the main session writes it), honours <span class="mono">STOPP:</span>, runs the preflight and takes up exactly one next step · every stage runs in a fresh agent session</div></div>
 <div class="band"><div class="bl">Roles</div><div>Main session = orchestrator: writes briefs, watches, checks against ground truth, builds nothing · implementer = sub-agent per phase, writes no progress file and no state-changing git command · reviewer = own sub-agent that sees only the target artefact, the acceptance criteria and the code · without sub-agents: a fresh headless run per role (<span class="mono">claude -p</span>, <span class="mono">codex exec</span>, <span class="mono">agent -p</span>, <span class="mono">copilot -p</span>, <span class="mono">gemini -p</span>)</div></div>
@@ -337,7 +337,7 @@ The area says where in the lifecycle a skill is used: <code>start</code>, <code>
 
   <div class="area"><h4>design <span>before the generated code · profile jardis</span></h4>
     <div class="sk"><div class="n">design-domain-cut</div><div class="d">Decide which subdomain and bounded context owns a change, where boundaries run, how contexts talk and how aggregates are cut, before a schema exists</div></div>
-    <div class="sk"><div class="n">design-draft-schema</div><div class="d">Draft the content of a <code>Schema.json</code> for the Designer from a plain-text domain idea</div></div>
+    <div class="sk"><div class="n">design-draft-schema</div><div class="d">Draft the content of a <code>Schema.json</code> for the Designer from the decided domain cut</div></div>
     <div class="sk"><div class="n">design-headless-mcp</div><div class="d">Drive a Jardis workspace without a browser through <code>jardis mcp</code>: tools, resources, error envelopes</div></div>
     <div class="sk"><div class="n">design-model-capabilities</div><div class="d">Decide what to model before the first interview question: what each Jardis tool delivers without hand code, what Jardis lacks, the capability table</div></div>
   </div>
@@ -364,7 +364,7 @@ The area says where in the lifecycle a skill is used: <code>start</code>, <code>
 <h3>Chains <code>prerequisites</code> / <code>next</code> from the skill frontmatter</h3>
 <div class="two">
   <div class="layers" style="margin:0"><b>Undertaking:</b> <span class="mono">process-choose-tier → process-concept → process-write-prd → process-write-plan → process-run-stage → process-verify → process-close → knowledge-record-decision</span></div>
-  <div class="layers" style="margin:0"><b>Other chains:</b> <span class="mono">git-start-branch → git-commit-change → git-push-and-open-pr</span> · <span class="mono">design-draft-schema → generated-code-extend → generated-code-*</span> · <span class="mono">foundation-working-principles → knowledge-maintain-pool → knowledge-record-decision</span> · <span class="mono">code-review-change → git-commit-change</span></div>
+  <div class="layers" style="margin:0"><b>Other chains:</b> <span class="mono">git-start-branch → git-commit-change → git-push-and-open-pr</span> · <span class="mono">design-domain-cut → design-draft-schema → generated-code-extend → generated-code-*</span> · <span class="mono">foundation-working-principles → knowledge-maintain-pool → knowledge-record-decision</span> · <span class="mono">code-review-change → git-commit-change</span></div>
 </div>
 
 <h3>Reviewer roles (sub-agent definitions in <code>process-review-board/reviewers/</code>)</h3>
@@ -372,12 +372,12 @@ The area says where in the lifecycle a skill is used: <code>start</code>, <code>
 <tr><th style="width:250px">Role</th><th style="width:200px">Used by</th><th>Taken when</th></tr>
 <tr><td><code>prd-review-skeptic</code></td><td>requirements board</td><td>always</td></tr>
 <tr><td><code>prd-review-domain-expert</code></td><td>requirements board</td><td>the PRD models a domain or a domain decision is open</td></tr>
-<tr><td><code>prd-review-ddd-strategy</code></td><td>requirements board</td><td>contexts, domain language or a public API are cut or changed</td></tr>
+<tr><td><code>prd-review-ddd-strategy</code></td><td>requirements board</td><td>contexts, domain language or a public API are cut or changed; mandatory for a new application or a new bounded context</td></tr>
 <tr><td><code>prd-review-frontend-ux</code></td><td>requirements board</td><td>the PRD has a user interface</td></tr>
 <tr><td><code>plan-review-architecture</code></td><td>design board</td><td>default</td></tr>
 <tr><td><code>plan-review-test-strategy</code></td><td>design board</td><td>default</td></tr>
 <tr><td><code>plan-review-packages</code></td><td>design board</td><td>the plan touches new package APIs</td></tr>
-<tr><td><code>plan-review-ddd-tactics</code></td><td>design board</td><td>the plan cuts aggregates, value objects or repositories</td></tr>
+<tr><td><code>plan-review-ddd-tactics</code></td><td>requirements board; design board only if the plan changes the cut</td><td>aggregates, value objects or repositories are cut</td></tr>
 <tr><td><code>plan-review-php</code></td><td>design board</td><td>the plan is mostly PHP code with error handling and edge cases that matter</td></tr>
 <tr><td><code>plan-review-frontend-architecture</code></td><td>design board</td><td>the plan has a user interface</td></tr>
 <tr><td><code>plan-review-frontend-tests</code></td><td>design board</td><td>the plan has a user interface</td></tr>

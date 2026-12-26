@@ -8,7 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 
 ### Added
 - Skill `design-domain-cut` (profile `jardis`, zone `pre`): which subdomain and bounded context owns a change, where boundaries run, how contexts and external systems talk, and how aggregates are cut, before a schema exists. It covers a feature or a bug in short form and the cut of a new application, names the result to write down and what only the human decides (`reference/boundaries.md`, `reference/relationships.md`, `reference/aggregates.md`).
-- `start-orientation`: the routing table points to `design-domain-cut`.
+- `start-orientation`: the domain cut is step 0 of the lifecycle, and the routing table points to `design-domain-cut`.
+- `process-write-prd`: the solution part gains the lines `Boundaries` and `Relationships`; `BC` names the rule or data that makes it the owner.
+
+### Changed
+- `process-concept`, `process-write-prd`, `process-choose-tier`: in a Jardis project, settle first which bounded context, aggregate and rule own a change; a new or moved bounded-context boundary is a tier-3 criterion.
+- `process-concept`, `design-model-capabilities`: the capability table carries the column "BC · aggregate"; its example moved to `reference/capability-table-example.md`. `## Cause` of a bug answers whether the faulty place should have the job at all.
+- `foundation-testing`, `foundation-working-principles`: before a fix, ask whether the place should have the job; code that duplicates another owner is removed instead of repaired.
+- `foundation-architecture`: the boundaries of bounded contexts and aggregates are binding; only the tactical style is free.
+- `process-review-board`: the strategic DDD role is mandatory for a new application or bounded context and also checks data ownership, relationships and boundary variants; the tactical DDD role reviews the PRD, and the plan only if it changes the cut.
+- `open-question-gate`, `process-run-stage`: context boundaries, data ownership, doors to the outside, rule timing and quantities that decide the cut are never delegated; a general permission to go on alone does not cover them.
+- `design-draft-schema`, `design-headless-mcp`: schema and aggregate root follow from the decided cut, not the other way round. Foreign keys link parent and child inside an aggregate; a reference to another aggregate is by default a plain business-key column, to another bounded context never a foreign key.
+- `design-model-capabilities`: the number of tables is no criterion for splitting an aggregate; an existence closure works only within the own bounded context.
+
+### Fixed
+- Rule V6 in `generated-code-extend`, `generated-code-request-path` and `generated-code-recipes`: a process node reaches a foreign bounded context through a Domain Service, an event-handler body calls its doors directly.
+- `generated-code-extend`: the event handler, not a listener in `App/**`, keeps the key figures of another bounded context current; aggregate structure and invariants point to `design-domain-cut`.
 
 ## [1.55.0] - 2026-12-22
 

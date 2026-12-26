@@ -41,6 +41,8 @@ supply the confirmation, then retry.
 
 ### Navigation
 
+Before step 1 the cut stands: subdomains, bounded contexts, relationships and aggregates from `design-domain-cut`. Subdomains, planned BCs and context map can be stored before any schema exists.
+
 The walk of §2 in order (each step in full in its leaf):
 
 1. **Workspace** — point `jardis mcp` at a project root → `reference/workflow-workspace-and-schema.md`
@@ -90,5 +92,5 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
   of a prior `build`/`build_process`/`build_domain`/`run_qa` call, and the findings file of a
   `build_domain` run) — see §2 "Studio build control" (workflow-studio-build-control).
 - Once generated code exists and you are implementing behaviour inside it: `generated-code-extend`.
-- Designing a schema's content from a domain idea instead of introspecting a live database, then
+- Designing a schema's content from the decided cut instead of introspecting a live database, then
   feeding it through `import_schema`: `design-draft-schema`.
