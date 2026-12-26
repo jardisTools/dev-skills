@@ -786,32 +786,57 @@ final class BundleTest extends TestCase
         self::assertLessThanOrEqual(250, substr_count($content, "\n"));
     }
 
-    public function testSheetCarriesTheTasksAndThePlanWorksOutExactlyThese(): void
+    public function testSheetCarriesNoTasksAndThePlanCutsThemFromThePrd(): void
     {
         $concept  = (string) file_get_contents($this->skillFile('process-concept'));
         $template = (string) file_get_contents(dirname(__DIR__, 4) . '/skills/process-concept/templates/UNDERSTANDING.md');
         $plan     = (string) file_get_contents($this->skillFile('process-write-plan'));
 
-        self::assertMatchesRegularExpression('/^- `## Acceptance criteria`:.*\n- `## Tasks`:.*\n- `## Affected`:/m', $concept);
+        self::assertMatchesRegularExpression('/^- `## Acceptance criteria`:.*\n- `## Affected`:/m', $concept);
+        self::assertStringNotContainsString('## Tasks', $concept);
         preg_match_all('/^## .+$/m', $template, $headings);
         self::assertSame(
-            ['## Occasion', '## Problem', '## Goal', '## Acceptance criteria', '## Tasks', '## Affected', '## Documents'],
+            ['## Occasion', '## Problem', '## Goal', '## Acceptance criteria', '## Affected', '## Documents'],
             $headings[0],
         );
-        self::assertStringContainsString("## Tasks\n\n1. <Title>\n", $template);
-        foreach (['`<n>. <Title>`', 'one to about ten', 'exactly one bounded context', 'each with the same ticket'] as $keyword) {
+        foreach (['exactly one bounded context', 'each with the same ticket'] as $keyword) {
             self::assertStringContainsString($keyword, $concept, $keyword);
         }
         foreach (
             [
-                'one stage per task, in the same order, with the same title',
+                'Cut the confirmed PRD into tasks yourself: one stage per task (`## E<n> <title>`)',
+                'one to about ten',
+                'understandable without the code',
+                'verified and released on its own',
+                'The human accepts the tasks with the plan',
+                // Sheets written before 1.57.0 keep their accepted tasks.
+                'If an older understanding sheet still lists tasks under `## Tasks`, these apply',
+                'in the same order, with the same title',
                 'say why in one sentence at the start of the plan',
-                'If the section `## Tasks` is missing or empty, cut the undertaking into stages yourself',
                 '`## E<n> <title> (Addendum)`',
                 'the number of the last stage plus one',
             ] as $keyword
         ) {
             self::assertStringContainsString($keyword, $plan, $keyword);
+        }
+    }
+
+    public function testStageZeroIsTheAnalysisAndStageOneTheConcept(): void
+    {
+        $root = dirname(__DIR__, 4);
+        $names = [
+            'router/AGENTS-router.md' => ['| Analysis (stage 0) | `process-concept` |', '| Concept (stage 1) | `process-write-prd` |'],
+            'skills/start-orientation/reference/process-phases.md' => ['| 0 Analysis |', '| 1 Concept |'],
+            'skills/process-concept/SKILL.md' => ['Stage 0, the analysis,', 'the key `concept` in the progress head means this stage'],
+            'skills/process-write-prd/SKILL.md' => ['Stage 1 is the concept; its document is the PRD'],
+            'docs/overview.html' => ['<b>Analysis</b><span class="st">stage 0</span>', '<b>Concept</b><span class="st">stage 1</span>'],
+            'docs/overview.de.html' => ['<b>Analyse</b><span class="st">Stadium 0</span>', '<b>Konzept</b><span class="st">Stadium 1</span>'],
+        ];
+        foreach ($names as $file => $expected) {
+            $content = (string) file_get_contents($root . '/' . $file);
+            foreach ($expected as $text) {
+                self::assertStringContainsString($text, $content, $file);
+            }
         }
     }
 

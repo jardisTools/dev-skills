@@ -158,8 +158,8 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
 
 <div class="lanes">
   <div class="lh">Phase</div>
-  <div class="ph"><b>Concept</b><span class="st">stage 0</span><span class="sk">process-concept</span></div>
-  <div class="ph"><b>PRD</b><span class="st">stage 1</span><span class="sk">process-write-prd</span></div>
+  <div class="ph"><b>Analysis</b><span class="st">stage 0</span><span class="sk">process-concept</span></div>
+  <div class="ph"><b>Concept</b><span class="st">stage 1</span><span class="sk">process-write-prd</span></div>
   <div class="ph gate"><b>Requirements board</b><span class="st">on the PRD · once per undertaking</span><span class="sk">process-review-board</span></div>
   <div class="ph"><b>Plan</b><span class="st">stage 2</span><span class="sk">process-write-plan</span></div>
   <div class="ph gate"><b>Design board</b><span class="st">on the plan · once per undertaking</span><span class="sk">process-review-board</span></div>
@@ -240,7 +240,7 @@ pre.tree{margin:0;overflow:hidden;font-size:11px!important;background:#0f172a;co
   <div class="tn">A · Project start<small>no pool yet, first undertaking</small></div>
   <div class="steps">
     <div class="step"><span class="k w">W</span>Scaffold: <b>empty INDEX.md</b>, only when <span class="mono">.claude/wissen/</span> is missing<span class="o">.claude/wissen/INDEX.md</span></div>
-    <div class="step"><span class="k w">W</span><b>Interview:</b> every settled point goes into the concept artefact, not into a chat summary<span class="o">UNDERSTANDING.md · KONZEPT.html</span></div>
+    <div class="step"><span class="k w">W</span><b>Interview:</b> every settled point goes into the analysis artefact, not into a chat summary<span class="o">UNDERSTANDING.md · KONZEPT.html</span></div>
     <div class="step"><span class="k d">D</span>PRD, plan and progress file as the account<span class="o">docs/vorhaben/&lt;name&gt;/</span></div>
     <div class="step"><span class="k r">R</span>The <b>brief</b> names the pool pages that touch the area, chosen from INDEX.md<span class="o">INDEX.md → pages</span></div>
     <div class="step"><span class="k w">W</span><span class="k g">G</span>A decision becomes one line in <i>Entscheide</i>; the <code>feat:</code> commit carries the note<span class="o">Wissen: &lt;page&gt;#&lt;section&gt;</span></div>
@@ -307,8 +307,8 @@ The area says where in the lifecycle a skill is used: <code>start</code>, <code>
       <div>
         <div class="sk"><div class="n">process-choose-tier</div><div class="d">Decide how much process a task needs: answer, single action, small assignment or undertaking</div></div>
         <div class="sk"><div class="n">process-check-existing</div><div class="d">Before something new, ask what the environment already does, via a blind checker</div></div>
-        <div class="sk"><div class="n">process-concept</div><div class="d">Stage 0: concept interview, understanding sheet, approved target picture, project folder with progress file</div></div>
-        <div class="sk"><div class="n">process-write-prd</div><div class="d">Stage 1: the PRD adds a solution part, error cases, states, limits, data paths and numbered decisions; requirements board once</div></div>
+        <div class="sk"><div class="n">process-concept</div><div class="d">Stage 0, the analysis: interview, understanding sheet, approved target picture, project folder with progress file</div></div>
+        <div class="sk"><div class="n">process-write-prd</div><div class="d">Stage 1, the concept: the PRD adds a solution part, error cases, states, limits, data paths and numbered decisions; requirements board once</div></div>
         <div class="sk"><div class="n">process-write-plan</div><div class="d">Stage 2: cut into stages and phases with file scope, acceptance criteria and the lines generated, by hand, done when and halt; design board once</div></div>
         <div class="sk"><div class="n">process-review-board</div><div class="d">Choose roles with a reason, run them blind, merge one list, rule on every finding</div></div>
       </div>

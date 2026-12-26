@@ -4,6 +4,15 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.57.0] - 2026-12-26
+
+### Changed
+- The first two stages of an undertaking have new names: stage 0 is the analysis (was: concept), stage 1 the concept (was: PRD). Skill names, file names (`PRD.md`, `UNDERSTANDING.md`, `KONZEPT.html`), the phase keys `concept` and `prd` in the progress head and the heading `## Solution` stay. Named so in the process skills, `start-orientation`, `design-model-capabilities`, the router, the README and the overview pages.
+- `process-write-plan` cuts the confirmed PRD into tasks itself: one stage per task, one to about ten, accepted by the human with the plan.
+
+### Removed
+- The understanding sheet no longer carries the section `## Tasks` (`process-concept`, `templates/UNDERSTANDING.md`). Existing sheets with `## Tasks` stay valid: the plan takes those tasks over as before.
+
 ## [1.56.0] - 2026-12-26
 
 ### Added
