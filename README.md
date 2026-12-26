@@ -31,7 +31,7 @@ Commit them together with `composer.lock`, as you commit the lock file.
 `.agents/` is not ignored: the folder is part of the project state.
 Agent files under `.claude/agents` that are not reviewer shells of the plugin are left unchanged and reported in one summary line.
 
-The bundled skills also contain a development process: tier choice, concept, PRD, plan, review board, stage run, verification and closing. Two tools for it ship with the package: the knowledge pool checker and the `commit-msg` hook (see [Process tools](#process-tools)).
+The bundled skills also contain a development process: tier choice, analysis, concept, plan, review board, stage run, verification and closing. Two tools for it ship with the package: the knowledge pool checker and the `commit-msg` hook (see [Process tools](#process-tools)).
 
 ---
 

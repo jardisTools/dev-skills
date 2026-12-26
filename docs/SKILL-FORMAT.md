@@ -65,7 +65,7 @@ The name of a bundle skill starts with the prefix of its area. The prefix tells 
 | `foundation-` | Cross-cutting rules: architecture, patterns, testing, frontend review. |
 | `git-` | Git workflow: branch, commit, push and pull request, compliance, repository setup. |
 | `knowledge-` | Keeping project knowledge: the decision pool and its maintenance. |
-| `process-` | Running a development process: choosing the tier, concept, PRD, plan, stages, verification, closing. |
+| `process-` | Running a development process: choosing the tier, analysis, concept, plan, stages, verification, closing. |
 | `code-review-` | Reviewing a change. |
 
 Do not introduce a new prefix without a deliberate, documented extension of this table. The prefixes `adapter-`, `core-`, `support-` and `tools-` belong to package skills shipped by the Jardis packages themselves, not to bundle skills.
@@ -104,7 +104,7 @@ Every skill belongs to exactly one zone. Zone determines when the skill should f
 | `post-reference` | After Designer-generated code exists. AI is consulted to interpret artefacts. | none in the bundle at present |
 | `crosscut` | Universal rules that apply across phases. | `foundation-architecture`, `foundation-patterns`, `foundation-testing` |
 | `discovery` | Cross-phase capability discovery *before* building a reusable component. AI consults this skill to learn which Jardis package already covers the need and can recommend `composer require`. | `packages-find-existing` |
-| `process` | Orchestrating a development process: which tier a task needs, writing concept, PRD and plan, running and verifying stages, closing. The skill tells the agent what to do next and which role to hand off to. | `process-*` skills |
+| `process` | Orchestrating a development process: which tier a task needs, writing analysis, concept and plan, running and verifying stages, closing. The skill tells the agent what to do next and which role to hand off to. | `process-*` skills |
 
 Zones are stable categories — do not invent new ones without a deliberate, documented extension (v5 added `discovery` and v6 added `process` as such extensions). If a new skill doesn't fit any zone, the skill scope is probably wrong.
 
@@ -120,7 +120,7 @@ Every bundle skill serves **exactly one** of five personas. The `persona:` front
 | **C — Implementer-AI (Phase 3.2)** | AI, *after* Flow build, with an Action stub + Requirement-Header in the DocBlock. **Primary bundle consumer.** | Platform-Dir layout, V1–V12, Aggregate / BC / Domain API, response shapes (X-1), ClassVersion, DomainResponse, patterns, tests, **Werkzeugkasten** (which package skill covers cache / mail / queue / repository / …). |
 | **D — Application-Layer-Dev** | Human + AI, *outside* Jardis, after Aggregate + Flow build. Writes the transport layer (HTTP / CLI / queue / worker) that calls the Domain API. | Call chain, bootstrap lifetime, `DomainResponse` → transport mapping, response envelope shape. |
 | **X — Discovery-Agent** | Any agent, *cross-phase*, before self-building a reusable component (infrastructure or DDD scaffold). Consults a `discovery` skill to learn which Jardis package already covers the need. | Package name, capability summary, "use when" trigger, `composer require` command. |
-| **O — Process-Orchestrator** | Human + AI running a development process (zone `process`): picks the tier, writes concept, PRD and plan, runs stages with fresh agent sessions, verifies, closes. | The order of steps, the hand-off between roles, the caps of §12 and the behaviour rules they carry. |
+| **O — Process-Orchestrator** | Human + AI running a development process (zone `process`): picks the tier, writes analysis, concept and plan, runs stages with fresh agent sessions, verifies, closes. | The order of steps, the hand-off between roles, the caps of §12 and the behaviour rules they carry. |
 
 **Retired / out-of-bundle:**
 
