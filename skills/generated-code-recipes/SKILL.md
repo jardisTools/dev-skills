@@ -39,7 +39,7 @@ A Domain event goes one way (`reference/event-transport.md`): Event ◇ node →
 
 #### §2 Recipe 10 — Rules-Layer
 
-**Binding a Rule node's inputs.** Short form `ruleSubject.payloadField` serves a Rule with exactly one `command`/`aggregate` input (a field of the process input). Any other Rule — several inputs, scalar or value-list inputs — uses the long form `ruleArgs: [{param, source}]`, one entry per Rule input in the Rule's own parameter names, never mixed with `ruleSubject` on the same node. `source` is a process input field (bare name) or `{kind: latest, node, field}`: a field of the latest result of an earlier station (a command node: `facade` + `method` set, the fields of its identity chain; a hand-written node: a member of the object value it `gives`). That earlier node must be a mandatory station before the Rule node; there is no `all` for Rule arguments. Example (neutral): a check `StockAvailable(sku, quantity)` fed `sku` from the input and `quantity` from the object value that a custom node `PriceLine` `gives`: `"ruleArgs": [{"param": "sku", "source": "sku"}, {"param": "quantity", "source": {"kind": "latest", "node": "PriceLine", "field": "quantity"}}]`. The Rule outcome stays `passed → OnTrue` / violation → 422 or `OnFalse` (decision mode); the node routes without data of its own — a later node that needs a value reads the earlier node explicitly (the typed getter of `<Name>Context`), and a process whose end node gives `nothing` answers with no fields of its own (on the wire `data` carries only `@type` and `@outcome`).
+Binding a Rule node's inputs (`ruleSubject`, `ruleArgs`): `reference/rules-layer.md`.
 
 **Rules:**
 - Never `new` a Rule — always `$this->handle({Rule}::class)` (ClassVersion-capable, `Closure/v{N}/`).
@@ -57,19 +57,22 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 | Question the leaf answers | Leaf |
 |---|---|
 | I announce a Domain event from an Event ◇ node, lay it into the queue after success, react to it in an event-handler body, or read what a node sees of earlier nodes (§1) | reference/event-transport.md |
-| I validate a domain concept with a Closure, call another system or another Jardis domain over HTTP (External-Call node, Domain Service, Recipe 2), send mail from a hand body (Recipe 2a), choose aggregate command vs. Process, walk Recipe 4 (an Event end-to-end through a transport), or declare typed Process inputs (§2, Recipes 1–5, 2a) | reference/cookbook-basics.md |
-| I define the Response shape of an operation or the success answer (`gives`), add a custom field, or do a bulk read list → keys/ids → full records (§2, Recipes 6–7) | reference/response-shapes-and-bulk-read.md |
+| I validate a domain concept with a Closure, choose aggregate command vs. Process, walk Recipe 4 (an Event end-to-end through a transport), or declare typed Process inputs (§2, Recipes 1, 3–5) | reference/cookbook-basics.md |
+| I call another system or another Jardis domain over HTTP (External-Call node, Domain Service), or send mail from a hand body (§2, Recipes 2, 2a) | reference/external-call-and-mail.md |
+| I look up the Response shape of an operation (command, query, list, failure form), or do a bulk read list → keys/ids → full records (§2, Recipes 6–7) | reference/response-shapes-and-bulk-read.md |
+| I define the success answer of a Process (`gives`, `ref`, `@outcome`, `V-PROC-ANSWER-*`) or add a custom field to it (§2, Recipe 6, second part) | reference/process-answer.md |
 | I call another process as a sub-process node, or write to / read from another BC of my own domain through its doors (Cross-BC-Call node, `crossBcCall`; another domain is Recipe 2) (§2, Recipes 8–9) | reference/subprocess-and-cross-bc.md |
 | I guard a Command with a business Rule (Rules-Layer): catalog entry, stub body, Rule node, binding inputs, 422 verdict (§2, Recipe 10) | reference/rules-layer.md |
 | I secure an invariant as state (uniqueness across process boundaries: gatekeeper node, CAS-UPDATE, retry, 409) or map a duplicate on a unique key to 409 `duplicate` (§2, Recipes 11–12) | reference/invariant-uniqueness.md |
 | I write a computed field from a process node (`Set{Entity}Computed`) or control the process transaction bracket (4xx rollback, events after commit, `runInTransaction: false`) (§2, Recipes 13–14) | reference/computed-field-and-transactions.md |
-| I debug a symptom: ClassVersion miss, edit lost after rebuild, V-* build failure, 400/403/409/422 answer, node not invoked (§3) | reference/troubleshooting.md |
+| I debug a symptom at run time: ClassVersion miss, 400/403/409/422/500 answer, node not invoked, event without reaction, missing door or field (§3) | reference/troubleshooting.md |
+| I debug a symptom of the build: V-* failure or warning, edit lost after rebuild, refused save, review blocker (§3) | reference/troubleshooting-build.md |
 
 ### Zitate §N (citation targets)
 
 - §1 → „1. Event transport — authored in a Process node“ (event-transport)
-- §2 → „2. Phase-3 cookbook“ (cookbook-basics Recipes 1–5; response-shapes-and-bulk-read Recipes 6–7; subprocess-and-cross-bc Recipes 8–9; rules-layer Recipe 10; invariant-uniqueness Recipes 11–12; computed-field-and-transactions Recipes 13–14)
-- §3 → „3. Troubleshooting“ (troubleshooting)
+- §2 → „2. Phase-3 cookbook“ (cookbook-basics Recipes 1, 3–5; external-call-and-mail Recipes 2, 2a; response-shapes-and-bulk-read Recipes 6–7; process-answer Recipe 6 `gives`; subprocess-and-cross-bc Recipes 8–9; rules-layer Recipe 10; invariant-uniqueness Recipes 11–12; computed-field-and-transactions Recipes 13–14)
+- §3 → „3. Troubleshooting“ (troubleshooting run time; troubleshooting-build build)
 
 ### Anchors
 

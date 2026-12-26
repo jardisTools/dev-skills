@@ -37,7 +37,8 @@ Navigation: one leaf per topic under `reference/` (the per-tool sections §2.1�
 | Which commands does an aggregate tree yield, with which fields, answers and facade doors? | reference/aggregate-commands-and-answers.md |
 | How are value lists bound, and how is a property renamed (field map)? | reference/value-lists-and-field-map.md |
 | What can a declared query express (joins, parameters, where/op, chain, limit, total, "my records"), and what do the door stances of `Doors.json` do? | reference/queries-and-doors.md |
-| Which process and node settings exist (input types, node kinds, edges, rejects, gives, end node, reads, access statement)? | reference/process.md |
+| Which process and node settings exist (input types, node kinds, edges, rejects, gives, end node, reads, access statement)? | reference/process-settings.md |
+| What can a node NOT do: what does the process validator refuse, per node kind, for every node and for the end node? | reference/process.md |
 | When and how is a Closure (rule, value, set) declared, bound and answered (422)? | reference/closures.md |
 | Which strategic elements (manifests, planned BC, BC canvas ("Steckbrief"), glossary, context map) and tooling surfaces (stack, build, reading, studios, human-only handles) exist? | reference/strategic-and-tooling.md |
 | What does the mandatory capability table (§4) look like when it is filled in? | reference/capability-table-example.md |
@@ -103,7 +104,7 @@ Rows without a Jardis capability name are not allowed. "Deliberately not used" n
 - §2.2 → „2.2 Aggregate (designer graph)“ (aggregate-settings, aggregate-commands-and-answers)
 - §2.3, §2.7 → „2.3 Value lists“, „2.7 Field map“ (value-lists-and-field-map)
 - §2.4 → „2.4 Queries“, incl. „2.4a Door stances“ (queries-and-doors)
-- §2.5 → „2.5 Process“ (process)
+- §2.5 → „2.5 Process“ (process-settings; the zone „What a node cannot do“ in process)
 - §2.6 → „2.6 Closures (rules, values, sets)“ (closures)
 - §2.8, §2.9 → „2.8 Strategic layer“, „2.9 Tooling surfaces and hand-code surfaces“ (strategic-and-tooling; the hand-code tree of §2.9 is in this index)
 - §3 → „3. What Jardis does NOT have — do not plan for it“ (this index)

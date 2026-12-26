@@ -42,12 +42,16 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 
 | Question the leaf answers | Leaf |
 |---|---|
-| I need the DDD stance, the hermetic output layout (directory tree), the route convention, exposing/creating commands, the notation, the vocabulary glossary or the Context-family seam (§0, §1) | reference/ddd-positioning-and-layout.md |
-| I need the table of generated classes with path and file mode (Domain/BC/aggregate/process facades, FieldMap, Rule stub, Guard, Process DTO, orchestrator, node, Service stub), the `protected` seam, or the AI path of a Rule with an existing-data check (§1, continued) | reference/generated-class-table.md |
-| I ask which file mode applies and what a rebuild keeps: ForceOverwrite, CreateIfNotExists, `@node-id` body-preserve, the Rule-stub merge, the generated test scaffold (§1, continued) | reference/file-modes.md |
+| I need the DDD stance, the call chains, the hermetic output layout (directory tree) or the notation (§0, §1) | reference/ddd-positioning-and-layout.md |
+| I need the HTTP route of a command or process, or ask why a command is not exposed or has no `Remove` (§1, continued) | reference/route-convention.md |
+| I ask what a term means: public surface, kernel seam, Context family, Closure, `aggregate` input, Guard (§1, continued) | reference/vocabulary-glossary.md |
+| I need path, file mode and purpose of a generated class of domain, BC or aggregate (facades, FieldMap, Rule stub, Guard), or the AI path of a Rule with an existing-data check (§1, continued) | reference/generated-class-table.md |
+| I need the same for a process: DTO, orchestrator, node, event, event handler, Service stub (§1, continued) | reference/process-class-table.md |
+| I ask what a rebuild or a rename keeps: ForceOverwrite, CreateIfNotExists, `@node-id` body-preserve, the Rule-stub merge, the test scaffold (§1, §2, continued) | reference/file-modes.md |
 | I read an aggregate: the aggregate facade, the read base (`get<Agg>ById`, `ByIds`, `By<Key>`), the data block in PHP, per-record access, tenant/user markers, the bulk-read recipe (§1, continued) | reference/read-base-data-block-and-markers.md |
 | I need the mechanics of the process facade (`{BC}Process`, outcomes, process stance) or the BC facade (caches nothing) (§1, continued) | reference/process-and-bc-facade.md |
-| I want to customize generated code: where a change goes, the decision tree "I need to…", the new-code locations, or the implementation levels (§2, §4, §5, §6) | reference/customization-and-places.md |
+| I have a concrete need ("I need to…") and look for the artefact that carries it: the decision tree (§4) | reference/decision-tree.md |
+| I ask where a change to generated code goes, the new-code locations or the implementation levels (§2, §5, §6) | reference/customization-and-places.md |
 | I construct or read a `DomainResponse`: status codes, the Rules-Layer status staircase, `addError`, the result helpers (§7) | reference/domain-response.md |
 | I look for the Jardis package skill that covers a runtime tool (cache, mail, queue, HTTP, DB) or the sibling skills (§8, §9) | reference/toolbox-and-anchors.md |
 | I ask where hand code may stand: the one place-table, the Stub-Manifest, the PHPDoc context chain of a stub (§10) | reference/ablage.md |
@@ -55,10 +59,10 @@ Navigation: one leaf per topic under `reference/`. Pick the row whose question f
 ### Zitate §N (citation targets)
 
 - §0 → „0. DDD positioning“ (ddd-positioning-and-layout)
-- §1 → „1. Generated baseline — Platform-free hermetic layout“ (ddd-positioning-and-layout, generated-class-table, file-modes, read-base-data-block-and-markers, process-and-bc-facade)
-- §2 → „2. Where customization goes — the aggregate has no edit slot“ (customization-and-places)
+- §1 → „1. Generated baseline — Platform-free hermetic layout“ (ddd-positioning-and-layout, route-convention, vocabulary-glossary, generated-class-table, process-class-table, file-modes, read-base-data-block-and-markers, process-and-bc-facade)
+- §2 → „2. Where customization goes — the aggregate has no edit slot“ (customization-and-places, file-modes)
 - §3 → „3. Prohibitions (V1–V13)“ (this index)
-- §4 → „4. Decision tree — "I need to…"“ (customization-and-places)
+- §4 → „4. Decision tree — "I need to…"“ (decision-tree)
 - §5 → „5. New-code locations — the places of the one table (§10)“ (customization-and-places)
 - §6 → „6. Implementation levels“ (customization-and-places)
 - §7 → „7. Constructing `DomainResponse`“ (domain-response)

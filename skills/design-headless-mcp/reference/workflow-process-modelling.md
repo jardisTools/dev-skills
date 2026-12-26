@@ -56,7 +56,7 @@
    are refused by `save_process` with the structured error envelope (CUT1, hint names the replacement) and nothing is
    written: `end` → the `gives` of the end node; node `response` → `gives`; process `successOutput` and `answer` → the
    `gives` of the end node (`update_process_metadata` refuses `answer`). Details and OpenAPI effect (`x-jardis-response`:
-   `reference` / `fields`, several outcomes as `oneOf` plus `discriminator` on `@outcome`): `generated-code-recipes` Recipe 6.
+   `reference` / `fields`, several outcomes as `oneOf` plus `discriminator` on `@outcome`): `generated-code-recipes/reference/process-answer.md` (Recipe 6).
 
 **Writing a node body — start from `…/nodes/{node}/work`.** Before writing (or asking an AI to write) the
 body of a process node stub, read the Resource template
