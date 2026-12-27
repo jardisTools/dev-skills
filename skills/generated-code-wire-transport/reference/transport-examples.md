@@ -5,7 +5,7 @@
 Imports of the examples (Domain `MeterDevice`, BC `Counter`; `JsonResponse` stands for any PSR-7 JSON response of your framework, e.g. `Laminas\Diactoros\Response\JsonResponse`):
 
 ```php
-use MeterDevice\MeterDevice as MyApp;                                   // the final Domain facade
+use MeterDevice\MeterDevice as MyApp;                                   // the Domain facade
 use MeterDevice\Counter\Process\CreateCounter\Command\CreateCounter;     // process input DTO
 use MeterDevice\Counter\Model\Counter\Query\CounterById;                 // read DTO (real class name, no alias)
 use Psr\Http\Message\ResponseInterface;

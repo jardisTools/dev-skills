@@ -29,9 +29,9 @@ Transport, frame, middleware, session claims `tenant` / `user`. Everything here 
 
 | Variant | Where it shows |
 |---|---|
-| HTTP route to a process (position `outside`) | `Api/{Domain}/routes.php`: right, required-attribute guard, input mapping, process door |
-| HTTP route to a declared query (read door) | `Api/{Domain}/routes.php`: page-bound guard, then `Get{Query}Handler` |
-| HTTP route to a command door directly (position `outside`, create included) | `Api/{Domain}/routes.php`: mapper, then the BC facade method |
+| HTTP route to a process (position `outside`) | `Api/{Domain}/{BC}/{Name}Route.php` (registered in `{BC}/routes.php`): right, required-attribute guard, input mapping, process door |
+| HTTP route to a declared query (read door) | `Api/{Domain}/{BC}/{Name}Route.php` (registered in `{BC}/routes.php`): page-bound guard, then `Get{Query}Handler` |
+| HTTP route to a command door directly (position `outside`, create included) | `Api/{Domain}/{BC}/{Name}Route.php` (registered in `{BC}/routes.php`): mapper, then the BC facade method |
 | Open route (process row `open`) | `$routes->anonymous()->post(…)`: no session, no right, optional marker field has the empty value of its type |
 | World without login | `App/middleware.php` returns an empty pipeline; every route is anonymous |
 | Neighbour BC (position `domain`) | no route, no middleware; the caller passes `tenant` / `user` on from its own input; `{BC}/Service/{Name}.php` |

@@ -16,7 +16,7 @@ namespace MeterDevice\Counter\Closure;
 use JardisSupport\Response\Data\RuleResult;
 use MeterDevice\MeterDeviceContext;
 
-final class ObisCodeIsValid extends MeterDeviceContext
+class ObisCodeIsValid extends MeterDeviceContext
 {
     public function __invoke(string $obis): RuleResult
     {
@@ -45,7 +45,7 @@ No method is hand-written and nothing under `{Agg}/` is edited — both facades 
 **Case B — a BC-level operation or one that coordinates several aggregates.** Model a **Process** in the Process Designer. The Generator emits, under `{BC}/Process/<Name>/`:
 
 1. `Command/<Name>.php` — the self-contained input DTO (`readonly`, its own `input.fields` — Recipe 5). Namespace: `…\Process\<Name>\Command\<Name>`.
-2. `Command/Handler/<Name>Handler.php` — the door that starts the run (`ValidateInput`, `RunOwnedTransaction` around `ProcessRunner::run(...)`, answer closures of `response`; the graph is its private `definition()`), next to the input gate `<Name>Validator.php` (only when the input carries a rule), the typed run view `<Name>Context.php` (one getter per node) and one object-value class `<Name><Value>.php` per `gives` with fields (tenant and user of the signed-in user are the fields `tenant`/`user` of the process input, read as `$ctx->input()->tenant`; no process class of its own for them) — `generated-code-workflow-api` §1/§6. ForceOverwrite — regenerated, not edited. Namespace: `…\Process\<Name>\Command\Handler\<Name>Handler`.
+2. `Command/Handler/<Name>Handler.php` — the door that starts the run (`ValidateInput`, `RunOwnedTransaction` around `ProcessRunner::run(...)`, answer closures of `response`; the graph is its protected `definition()`), next to the input gate `<Name>Validator.php` (only when the input carries a rule), the typed run view `<Name>Context.php` (one getter per node) and one object-value class `<Name><Value>.php` per `gives` with fields (tenant and user of the signed-in user are the fields `tenant`/`user` of the process input, read as `$ctx->input()->tenant`; no process class of its own for them) — `generated-code-workflow-api` §1/§6. ForceOverwrite — regenerated, not edited. Namespace: `…\Process\<Name>\Command\Handler\<Name>Handler`.
 3. `Command/Handler/Action/<NodeClass>.php` — one node stub per node. Custom nodes are `CreateIfNotExists` with an `@node-id` marker; **the body is yours** and survives rebuilds. Namespace: `…\Process\<Name>\Command\Handler\Action\<NodeClass>`.
 4. A thin-dispatch method on the hermetic `{BC}Process` facade: it calls `$this->context(<Name>Handler::class, $in, $version)()` and cuts the answer per outcome (`generated-code-extend/reference/process-class-table.md`) — reached via `$bc->process()->{name}($dto)`.
 
