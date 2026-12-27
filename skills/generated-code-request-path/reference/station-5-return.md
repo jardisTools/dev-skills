@@ -48,8 +48,8 @@ All paths are relative to the generated tree; `{P}` is a process, `{Agg}` an agg
 |---|---|---|
 | Process with one outcome | `{BC}/Process/{BC}Process.php` | one `OutcomeForm` |
 | Process with several outcomes | `{BC}/Process/{BC}Process.php` | one `OutcomeForm` per outcome; OpenAPI `oneOf` with `discriminator` on `@outcome` |
-| Second cut at the route | `Api/{Domain}/routes.php` | the outer world has fewer fields than the facade, `ref` fields without a read door are dropped |
-| Query list | `{BC}/Model/{Agg}/Query/Handler/Get{Name}Handler.php`, route in `Api/{Domain}/routes.php` | `ReadResult` inside, envelope with `items`, `total`, `limit`, `offset` outside (plus `capped` only on a group-filtered list at the cap) |
+| Second cut at the route | `Api/{Domain}/{BC}/{Name}Route.php` | the outer world has fewer fields than the facade, `ref` fields without a read door are dropped |
+| Query list | `{BC}/Model/{Agg}/Query/Handler/Get{Name}Handler.php`, route class in `Api/{Domain}/{BC}/` | `ReadResult` inside, envelope with `items`, `total`, `limit`, `offset` outside (plus `capped` only on a group-filtered list at the cap) |
 | Point read | `{BC}/Model/{Agg}/Query/Handler/Get{Agg}By{Key}Handler.php` | maps through `fromAggregate` |
 | Command reference | `{BC}/Model/{Agg}/Command/Handler/{Cmd}.php` | reference values, root `id` only inside |
 | Failure form from a node | the node body `Action/{Node}.php` returns `reject(status, messageKey, context)` | the package forms it through the failure table |

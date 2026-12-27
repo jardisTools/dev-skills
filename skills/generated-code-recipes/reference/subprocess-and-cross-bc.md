@@ -24,17 +24,19 @@ public function __invoke(CounterChangeContext $ctx): NodeResult
         depth: $ctx->depth() + 1
     )();
 
-    return $this->handle(MapResponse::class)($response);
+    $mapResponse = $this->handle(MapResponse::class);
+
+    return $mapResponse($response);
 }
 ```
 
 **Session fields are never an open place.** `tenant` and `user` of the sub-process input (login world) come from the session field of the calling process, one source, even if the command the caller accepts carries a field of the same name; only business fields can be open places.
 
-**What the developer does:** replace each open place (`Sub-DTO-Feld <field> <Node>`) with the real value from the surrounding run — `$ctx->input()->…`, or explicitly from an earlier node through its typed getter, `$ctx-><node>()?->…`. The inner call (`$this->context(<Inner>Handler::class, …, depth: $ctx->depth() + 1)()`) and the `MapResponseInto` mapping are generated — do not touch them, and never map a response by hand.
+**What the developer does:** replace each open place (`Sub-DTO-Feld <field> <Node>`) with the real value from the surrounding run — `$ctx->input()->…`, or explicitly from an earlier node through its typed getter, `$ctx-><node>()?->…`. With two or more open places the body binds the throw once, `$open = static fn(string $place): mixed => throw new \RuntimeException($place);`, and each open field is one line, `\call_user_func($open, 'Sub-DTO-Feld <field> fuellen: <Node>')`; remove `$open` and its comment together with the last open place. The inner call (`$this->context(<Inner>Handler::class, …, depth: $ctx->depth() + 1)()`) and the `MapResponseInto` mapping are generated — do not touch them, and never map a response by hand.
 
 **What `MapResponse` does with the inner answer** (`JardisSupport\Workflow\Handler\Node\MapResponse`): success → `ok((array) data)` **carrying the Domain events of the inner run**, so they travel up to the outer answer (an inner run that was rolled back reports none; `Internal` events stay behind); a 4xx → a `reject` with the **same** status and the callee's plain context (so the outer wire form equals the inner one); a 5xx → throws a `CalleeFailureException` (the inner door has reported the cause). Events are part of the result, not of the data — there is no channel to fill.
 
-**Routing instead of rejecting:** to carry on after a refused inner run, pass a `Route` as second argument (`($this->handle(MapResponse::class))($response, Route::OnFalse)`) — the node then routes without data, the inner savepoint is rolled back, and the outer run continues on that edge. That is a Dev decision; add the matching edge (here `onFalse`) in the Process Designer — an undeclared route is a 500 (`UnroutedStatusException`, `generated-code-workflow-api` §3). A business verdict (true/false) is data and is routed via a downstream decision node.
+**Routing instead of rejecting:** to carry on after a refused inner run, pass a `Route` as second argument (`$mapResponse($response, Route::OnFalse)`) — the node then routes without data, the inner savepoint is rolled back, and the outer run continues on that edge. That is a Dev decision; add the matching edge (here `onFalse`) in the Process Designer — an undeclared route is a 500 (`UnroutedStatusException`, `generated-code-workflow-api` §3). A business verdict (true/false) is data and is routed via a downstream decision node.
 
 
 **Recipe 9 — Cross-BC write: translate → foreign door (process or command) → map response**
@@ -43,7 +45,7 @@ A Cross-BC-Call node whose target **mutates** state in a foreign BC targets a **
 
 ```php
 // {BC}/Service/<Name>.php — generated scaffolding, __invoke() body is yours
-final class CheckStockInCatalog extends EcommerceContext
+class CheckStockInCatalog extends EcommerceContext
 {
     public function __invoke(CrossBcServiceDemoContext $context): NodeResult
     {

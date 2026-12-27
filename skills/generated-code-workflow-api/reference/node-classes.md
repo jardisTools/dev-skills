@@ -1,6 +1,6 @@
 ### 4. Node classes
 
-Every node is a class `final class <Node> extends {Domain}Context` with NO constructor of its own and one entry point:
+Every node is a class `class <Node> extends {Domain}Context` with NO constructor of its own and one entry point:
 
 ```php
 public function __invoke(LendBookContext $ctx): NodeResult
@@ -42,5 +42,5 @@ The body returns exactly one `NodeResult` (`jardissupport/workflow`): `NodeResul
 
 There are no free slots; results sit in the chain and nothing is handed on from node to node. `{Name}Context` extends `ProcessContext` (the documented exception to composition over inheritance); the chain stays immutable.
 
-**Object value.** A node whose `gives` is `{kind: value, fields: [...]}` returns the generated `final readonly` class `{Name}{Value}` (next to the door) as its data: `NodeResult::ok($this->handle(EndsOnFieldsSummary::class, count: 1, note: null))`. The node declares no `response` (that key fails the load, CUT1); what it hands on is named by `gives`, and a later node reads it through the typed getter of its `{Name}Context`.
+**Object value.** A node whose `gives` is `{kind: value, fields: [...]}` returns the generated `readonly` class `{Name}{Value}` (next to the door) as its data: `NodeResult::ok($this->handle(EndsOnFieldsSummary::class, count: 1, note: null))`. The node declares no `response` (that key fails the load, CUT1); what it hands on is named by `gives`, and a later node reads it through the typed getter of its `{Name}Context`.
 

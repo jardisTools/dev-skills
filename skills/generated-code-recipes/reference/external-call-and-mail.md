@@ -23,9 +23,9 @@ This skill states no delivery guarantee for the publishing itself.
 5. **Two ways of failure, never mixed.** 2xx, 400, 404, 409 and 422 of the other system are the answer of your node (2xx `ok`, the four refusals `reject` with the same status and the context of the other system). 401, 403, 405, every 5xx and every status outside the response form throw `ExternalFailureException`: a technical failure, the door logs it and answers 500; no route takes it. A transport failure and an answer that is no Jardis answer are the no-way: `Route::OnFalse`; a timeout is `Route::OnTimeout`. The body translates both, the mapping does not.
 
 ```php
-final class SendInvoiceToLedger extends ShopContext
+class SendInvoiceToLedger extends ShopContext
 {
-    private const URL = 'https://ledger.example.test/entries';
+    protected const URL = 'https://ledger.example.test/entries';
 
     public function __invoke(SettleInvoiceContext $context): NodeResult
     {
@@ -35,17 +35,20 @@ final class SendInvoiceToLedger extends ShopContext
 
         try {
             $reply = $http->post(self::URL, ['invoiceNumber' => $cmd->invoiceNumber, 'amount' => $cmd->amount]);
-            $answer = ($this->handle(DecodeAnswer::class))((string) $reply->getBody(), $reply->getStatusCode());
+            $decodeAnswer = $this->handle(DecodeAnswer::class);
+            $answer = $decodeAnswer((string) $reply->getBody(), $reply->getStatusCode());
         } catch (ClientExceptionInterface | NoJardisAnswerException) {
             return NodeResult::route(Route::OnFalse);
         }
 
-        return ($this->handle(MapExternalResponse::class))($answer);
+        $mapExternalResponse = $this->handle(MapExternalResponse::class);
+
+        return $mapExternalResponse($answer);
     }
 }
 ```
 
-The imports are `JardisSupport\Response\Handler\Response\DecodeAnswer`, `JardisSupport\Response\Exception\NoJardisAnswerException`, `JardisSupport\Workflow\Handler\Node\MapExternalResponse`, `JardisSupport\Workflow\Data\{NodeResult, ProcessContext, Route}` and `Psr\Http\Client\ClientExceptionInterface`. To carry on after a refusal instead of ending the run, pass the route as second argument: `$this->handle(MapExternalResponse::class)($answer, Route::OnFalse)` — it acts on the four refusals only, never on `ExternalFailureException`.
+The imports are `JardisSupport\Response\Handler\Response\DecodeAnswer`, `JardisSupport\Response\Exception\NoJardisAnswerException`, `JardisSupport\Workflow\Handler\Node\MapExternalResponse`, `JardisSupport\Workflow\Data\{NodeResult, ProcessContext, Route}` and `Psr\Http\Client\ClientExceptionInterface`. To carry on after a refusal instead of ending the run, pass the route as second argument: `$mapExternalResponse($answer, Route::OnFalse)` — it acts on the four refusals only, never on `ExternalFailureException`.
 
 **What the call does not give you.** The other system is not part of your transaction bracket: it writes on its own connection, so a refusal that rolls your run back leaves what it wrote. Retry is the `HttpClient`'s, not the body's: it repeats on 5xx and network errors up to `maxRetries` (`HTTP_MAX_RETRIES`, default 0 = none), and the body holds no retry loop. This recipe states no idempotency guarantee — neither the stub nor the `HttpClient` documents one; a retry sends the request again, and whether that is safe is the contract of the other system. The client is described in `adapter-http`, the answer reading in `support-response`, the mapping in `support-workflow`.
 

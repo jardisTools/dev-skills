@@ -4,6 +4,14 @@ All notable changes to `jardis/dev-skills` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.58.0] - 2026-12-27
+
+### Changed
+- The skills on generated code describe its new form: no class is `final`, inner members are `protected`, a closure is fetched first and called in the next statement. Touches `generated-code-extend`, `generated-code-recipes`, `generated-code-request-path`, `generated-code-workflow-api`, `foundation-testing` and `design-model-capabilities`.
+- `generated-code-versioning`: a versioned build writes a `v{N}/` frame that extends its predecessor (the highest lower version, else the baseline) and holds only `__invoke` calling the parent; only the changed step is overridden. A hand-written version of a hermetic class with a `private` member of the same name ends in a PHP fatal error.
+- `generated-code-wire-transport`: `Api/{Domain}/routes.php` only hands on, each bounded context has its own route table and each route its own class. The project must autoload `Api\`.
+- `generated-code-recipes`: a node body with several open places binds the throw once as `$open`, one line per field.
+
 ## [1.57.0] - 2026-12-26
 
 ### Changed

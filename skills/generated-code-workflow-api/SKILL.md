@@ -16,7 +16,7 @@ Process door and engine API behind Process-Designer-generated use-case orchestra
 
 > Applies to `workflow` >= 5.4 (engine only, no session knowledge in its API) and `response` >= 4.5 — the package floors the current generator checks — and to that generator, whose handler is the door built from `response` and `repository` steps. Truth for the APIs: skills `support-workflow` (engine), `support-response` (door steps, failure forms, envelope data), `support-repository` (transaction bracket).
 
-The Process-Designer handler (`<Name>Handler.php`, generated under `{BC}/Process/{Name}/`) is the **door** of the process: it checks the input (`ValidateInput`, only where the input carries a rule), checks the required kernel resources (`RequireResource`, one line per `requires` name), opens the transaction bracket `RunOwnedTransaction` around `ProcessRunner::run($definition, $input, $nodeFactory, $depth)` and answers through the `response` closures (`AnswerFindings`, `AnswerOutcome`, `AnswerThrowable`, `LogFailure`). It is ONE class: the graph is its private method `definition()`, there is no run-step class and no definition class next to it. The door itself computes nothing: it chains these calls and branches on what they hand back. The runner is the engine only: it walks the `ProcessDefinition`, builds each node through the factory, invokes it and answers with one `ProcessOutcome` (status, response object, errors, events, message key, context). It validates nothing, opens no transaction, answers no 5xx and knows no session: who calls is decided in front of the door by the route middleware (`RequireSession`, `RequireRight` of `core/app` >= 3.0, set in the generated `routes.php`); the door fills the fields `tenant` and `user` of the process input from the request attributes, a node reads them as `$ctx->input()->tenant` / `->user`. Handler and facades check no right themselves. Knowing this API is mandatory for node bodies and for `App/**` delivery code around the handler.
+The Process-Designer handler (`<Name>Handler.php`, generated under `{BC}/Process/{Name}/`) is the **door** of the process: it checks the input (`ValidateInput`, only where the input carries a rule), checks the required kernel resources (`RequireResource`, one line per `requires` name), opens the transaction bracket `RunOwnedTransaction` around `ProcessRunner::run($definition, $input, $nodeFactory, $depth)` and answers through the `response` closures (`AnswerFindings`, `AnswerOutcome`, `AnswerThrowable`, `LogFailure`). It is ONE class: the graph is its protected method `definition()`, there is no run-step class and no definition class next to it. The door itself computes nothing: it chains these calls and branches on what they hand back. The runner is the engine only: it walks the `ProcessDefinition`, builds each node through the factory, invokes it and answers with one `ProcessOutcome` (status, response object, errors, events, message key, context). It validates nothing, opens no transaction, answers no 5xx and knows no session: who calls is decided in front of the door by the route middleware (`RequireSession`, `RequireRight` of `core/app` >= 3.0, set in the generated `routes.php`); the door fills the fields `tenant` and `user` of the process input from the request attributes, a node reads them as `$ctx->input()->tenant` / `->user`. Handler and facades check no right themselves. Knowing this API is mandatory for node bodies and for `App/**` delivery code around the handler.
 
 ### 1. Where it lives
 
@@ -26,7 +26,7 @@ The Process-Designer handler (`<Name>Handler.php`, generated under `{BC}/Process
 | `Command/Handler/{Name}Handler.php` | the door: input check, requires, bracket, runner, events, answer; the graph as `definition()` | generated, hermetic |
 | `Command/Handler/{Name}Context.php` | typed run view: `input()` and one typed getter per node | generated, hermetic |
 | `Command/Handler/{Name}Validator.php` | input gate (only emitted when it carries a rule) | generated, hermetic |
-| `Command/Handler/{Name}{Name}.php` (e.g. `EndsOnFieldsSummary`) | object value of a node whose `gives` is `value` with fields: `final readonly`, one constructor property per field | generated, hermetic |
+| `Command/Handler/{Name}{Name}.php` (e.g. `EndsOnFieldsSummary`) | object value of a node whose `gives` is `value` with fields: `readonly class`, one constructor property per field | generated, hermetic |
 | `Command/Handler/Action/` | one class per node | action / call / sub-process / event: generated stub with an `@node-id` marker, edits to the body are preserved on rebuild; rule: generated whole, hermetic |
 | `Event/` | event classes | generated |
 
@@ -62,7 +62,7 @@ A node returns a `NodeResult`; the route it takes picks the next node. The edge 
 
 ### 3. The generated `ProcessDefinition`
 
-The generator emits the graph as a fluent definition in the private method `definition()` of the door (hermetic, rebuilt on every build, never edited by hand):
+The generator emits the graph as a fluent definition in the protected method `definition()` of the door (hermetic, rebuilt on every build, never edited by hand):
 
 ```php
 return ProcessDefinition::for(LendBook::class, 'LendBook')

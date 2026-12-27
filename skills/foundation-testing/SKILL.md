@@ -78,20 +78,20 @@ Every build generates the test scaffold under `tests/Support/{Domain}/` (namespa
 | File | Per | Purpose |
 |---|---|---|
 | `{Domain}TestCase.php` | domain | Abstract base: `createKernel()`, `createDomain()`, a fresh in-memory SQLite per `setUp()` |
-| `Test{Domain}.php` | domain | Wrapper around the `final` Domain facade: `{bc}()` (read chain) and `{bc}Write()` (harness) per BC with an aggregate |
+| `Test{Domain}.php` | domain | Wrapper around the Domain facade: `{bc}()` (read chain) and `{bc}Write()` (harness) per BC with an aggregate |
 | `{BC}WriteHarness.php` | built BC with an aggregate | `{agg}Write()` per aggregate, over the inherited `protected` kernel seam |
 
 A BC without an aggregate and a planned BC get nothing. Jardis generates no tests and no test data.
 
-The generated Domain facade (e.g. `MeterDevice`) is `final` and JardisCore-free — it holds only the DomainKernel (`DomainKernelInterface $kernel`) via constructor; `JardisApp`/`DomainApp` do not exist. It cannot be subclassed — a "`TestMeterDevice extends MeterDevice`" idiom breaks at compile time. The scaffold uses **composition, not inheritance**: the wrapper holds a real Domain-facade instance and delegates.
+The generated Domain facade (e.g. `MeterDevice`) is JardisCore-free — it holds only the DomainKernel (`DomainKernelInterface $kernel`) via constructor; `JardisApp`/`DomainApp` do not exist. The scaffold uses **composition, not inheritance**: the wrapper holds a real Domain-facade instance and delegates.
 
 ```php
-// tests/Support/MeterDevice/TestMeterDevice.php — generated shape. NOT a subclass
-// (MeterDevice is final): holds the DomainKernel + a real MeterDevice, delegates 1:1.
-final class TestMeterDevice
+// tests/Support/MeterDevice/TestMeterDevice.php — NOT a subclass: holds the kernel + a real MeterDevice, delegates 1:1.
+class TestMeterDevice
 {
-    private DomainKernelInterface $kernel;
-    private MeterDevice $domain;
+    protected DomainKernelInterface $kernel;
+
+    protected MeterDevice $domain;
 
     public function __construct(DomainKernelInterface $kernel)
     {
@@ -105,11 +105,11 @@ final class TestMeterDevice
 }
 ```
 
-**Write access needs a family-internal harness.** The BC accessor (`$domain->counter()->counter()`) returns the read-only `{Agg}Read` facade — aggregate **commands are not reachable from a TestCase** (outside the Context family). Hence the generated `{BC}WriteHarness`: a genuine subclass of the generated **BC** facade (BC facades are plain `class {BC} extends {Domain}Context`, **not** `final` — only the top-level Domain facade is), reaching the write facade over the inherited `protected` kernel seam (no Reflection tricks). The wrapper builds it directly from the DomainKernel (`new CounterWriteHarness($this->kernel, null, '')`). The wrapper `Test{Domain}` extends nothing and has no `handle()` of its own — it holds the Domain facade by composition; the harness extends the BC facade.
+**Write access needs a family-internal harness.** The BC accessor (`$domain->counter()->counter()`) returns the read-only `{Agg}Read` facade — aggregate **commands are not reachable from a TestCase** (outside the Context family). Hence the generated `{BC}WriteHarness`: a genuine subclass of the generated **BC** facade (BC facades are plain `class {BC} extends {Domain}Context`), reaching the write facade over the inherited `protected` kernel seam (no Reflection tricks). The wrapper builds it directly from the DomainKernel (`new CounterWriteHarness($this->kernel, null, '')`). The wrapper `Test{Domain}` extends nothing and has no `handle()` of its own — it holds the Domain facade by composition; the harness extends the BC facade.
 
 ```php
 // tests/Support/MeterDevice/CounterWriteHarness.php — generated shape
-final class CounterWriteHarness extends Counter {   // the generated Counter BC class
+class CounterWriteHarness extends Counter {   // the generated Counter BC class
     public function counterWrite(): CounterAggregate { return $this->handle(CounterAggregate::class); }
 }
 ```

@@ -10,7 +10,7 @@ A Rule is a synchronous, endpoint-bound yes/no guard — for an existing-data ch
 
 ```php
 // {BC}/Closure/CounterMustBeActive.php — DeveloperOwned, tag RuleClass
-final class CounterMustBeActive extends MeterDeviceContext
+class CounterMustBeActive extends MeterDeviceContext
 {
     public function __invoke(UpdateCounter $cmd): RuleResult
     {
