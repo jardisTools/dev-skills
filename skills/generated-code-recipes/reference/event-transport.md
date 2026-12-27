@@ -19,7 +19,7 @@ What the build generates for it (never edit, except the handler body):
 
 ```php
 // {BC}/Process/PlaceOrder/Event/Handler/OrderPlacedHandler.php — the frame is generated, the body is yours
-final class OrderPlacedHandler extends ShopContext
+class OrderPlacedHandler extends ShopContext
 {
     /**
      * @node-id n7

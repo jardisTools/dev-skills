@@ -16,7 +16,7 @@ ClassVersion resolution and versioning model for Designer-generated code — the
 
 The aggregate tree is hermetic and **Platform-free** (no `Platform/` segment in path or namespace). Resolution does not walk a `['', 'Platform']` two-segment chain — the **Generator emits a `classVersion()` override** in the generated `<Domain>Context.php` base class that wires the reader `LoadClassFromSubDirectory`.
 
-**No domain-wide version default:** the Domain facade (`<Domain>.php`) is `final` and JardisCore-free (holds only a `DomainKernelInterface` DomainKernel) — it offers no override surface, and `<Domain>Context` (which hosts `classVersion()`/`classVersionConfig()`, `generated-code-extend` §1) is hermetic (never hand-edited). A domain-wide default `version()` hook does not exist — the only lever is the per-call `$version` argument threaded through every facade method (see below; over HTTP the generated route fills it from the `X-Jardis-Version` header, §3).
+**No domain-wide version default:** the Domain facade (`<Domain>.php`) is hermetic and JardisCore-free (holds only a `DomainKernelInterface` DomainKernel) — it offers no override surface, and `<Domain>Context` (which hosts `classVersion()`/`classVersionConfig()`, `generated-code-extend` §1) is hermetic (never hand-edited). A domain-wide default `version()` hook does not exist — the only lever is the per-call `$version` argument threaded through every facade method (see below; over HTTP the generated route fills it from the `X-Jardis-Version` header, §3).
 
 > **Proxy first, but a no-op here.** The wired `ClassVersion` consults the proxy cache before the
 > SubDirectory reader — a generated Domain has no proxy config, so in practice the SubDirectory resolution below
@@ -35,7 +35,7 @@ The aggregate tree is hermetic and **Platform-free** (no `Platform/` segment in 
 Baseline (the generated stub class — always present):
   MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\ValidateNewValue
 
-Versioned variant (a versioned build writes a fresh stub frame, you fill its body; the Generator never deletes v{N}/):
+Versioned variant (a versioned build writes a frame that extends the predecessor, you override what changes; the Generator never deletes v{N}/):
   MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\v2\ValidateNewValue
   (file: {BC}/Process/CounterChange/Command/Handler/Action/v2/ValidateNewValue.php)
 ```
@@ -45,9 +45,9 @@ There is **no `Platform` segment** and **no dev-baseline-shadow** stage: the bas
 **Two resolution modes:**
 
 - **No version** (`$version = ''`, the 99 % case): the generated baseline runs. Nothing to configure. The aggregate is hermetic, so to *change* the baseline the modeller re-models in the Designer or authors a **Process** — not an in-place override (`generated-code-extend` §2).
-- **Versioned** (`v1`, `v2`, …) for tenant / feature-flag variants of a stub class: author the variant in the stub's `v{N}/` subdir (`Action/v{N}/<Node>.php`, `Closure/v{N}/<Name>.php`, `Service/v{N}/<Name>.php`) and select it **per call** through the `$version` argument of the facade door that starts the run (a process: `$bc->process()->counterChange($dto, 'v2')`). There is **no domain-wide default** (see the note above) — every caller threads its own `$version` argument. The version of a process call applies to every node and every sub-process of the run: a node variant is selected by the one `$version` of the process-facade call; a class without a variant stays baseline. A versioned build (`build`/`build_process`/`build_domain` with `version`, CLI `build:domain --version`) writes the starting point: one fresh `final` stub frame per stub class under `v{N}/` — same signature and parent as the baseline stub, namespace `…\v{N}`, no `extends` of the baseline, the body still open; the body you write there survives every rebuild, and the Generator never cleans `v{N}/` directories. A hermetic class gets no frame. A frame whose body you leave open answers with the open-stub error under that version — delete the file to fall back to the baseline.
+- **Versioned** (`v1`, `v2`, …) for tenant / feature-flag variants of a stub class: author the variant in the stub's `v{N}/` subdir (`Action/v{N}/<Node>.php`, `Closure/v{N}/<Name>.php`, `Service/v{N}/<Name>.php`) and select it **per call** through the `$version` argument of the facade door that starts the run (a process: `$bc->process()->counterChange($dto, 'v2')`). There is **no domain-wide default** (see the note above) — every caller threads its own `$version` argument. The version of a process call applies to every node and every sub-process of the run: a node variant is selected by the one `$version` of the process-facade call; a class without a variant stays baseline. A versioned build (`build`/`build_process`/`build_domain` with `version`, CLI `build:domain --version`) writes the starting point: one stub frame per stub class under `v{N}/` — namespace `…\v{N}`, `extends` its predecessor (the highest `v{M}` below N compared as numbers, v10 after v9, else the baseline), holding only `__invoke` with the same signature and `return parent::__invoke(…)`. An unchanged frame behaves like its predecessor; override only the `protected` step that changes. A change of the baseline therefore reaches every version that inherits from it. What you write there survives every rebuild; an existing version keeps its parent and its body, and the Generator never cleans `v{N}/` directories. A hermetic class gets no frame. The build takes the word `final` off a predecessor, drops an own `implements` at the class head of a `v{N}` stub and reports every `private` or `final` member of a predecessor: set it to `protected` to change it in the version. When a normal build changes the signature of the baseline or a parent has no file any more, PHP cannot load an inheriting version; the build says so (rebuild version `v{N}`), then run the versioned build.
 
-> **Scope:** version **resolution** is wired, and since the versioned front door (§3) the HTTP caller can select a version and the set of selectable versions is declared in the domain manifest. Only the versioned build writes a `v{N}/` class, and only the empty stub frame of a stub class — the body of the variant is hand code at row 11 of the table in `generated-code-extend` §10 (the recipe in §4). Declarative design of *what* a version changes (affected Closure, behaviour change) does not exist in the definition format.
+> **Scope:** version **resolution** is wired, and since the versioned front door (§3) the HTTP caller can select a version and the set of selectable versions is declared in the domain manifest. Only the versioned build writes a `v{N}/` class, and only the inheriting frame of a stub class — the body of the variant is hand code at row 11 of the table in `generated-code-extend` §10 (the recipe in §4). Declarative design of *what* a version changes (affected Closure, behaviour change) does not exist in the definition format.
 
 Optional `ClassVersionConfig` (only when you need fallback chains):
 
@@ -58,7 +58,7 @@ $config = new ClassVersionConfig(
 );
 ```
 
-Versioned variant skeleton (the `v2/` subdir sits next to the baseline stub; the stub is `final`, so the variant is a full class of its own with the same entry point):
+Versioned variant skeleton (the `v2/` subdir sits next to the baseline stub; the variant extends it and overrides one step):
 
 ```php
 declare(strict_types=1);
@@ -66,16 +66,22 @@ namespace MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\v2;
 
 use JardisSupport\Workflow\Data\NodeResult;
 use MeterDevice\Counter\Process\CounterChange\Command\Handler\CounterChangeContext;
-use MeterDevice\MeterDeviceContext;
 
-final class ValidateNewValue extends MeterDeviceContext
+class ValidateNewValue extends \MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\ValidateNewValue
 {
     public function __invoke(CounterChangeContext $ctx): NodeResult
     {
-        // version-specific body — same signature, same declared routes and rejects as the baseline stub
+        return parent::__invoke($ctx);
     }
+
+    // Override here only the protected step of the baseline that changes in v2 —
+    // same signature, same declared routes and rejects.
 }
 ```
+
+> **A hand-written version of a hermetic class.** Inner members of the generated tree are `protected`. A `v{N}/` class written by hand that
+> extends a class of `{BC}/Model/**` and carries a `private` member of the same name ends in a PHP fatal error (`Access level … must be
+> protected`). The build does not report it, it checks the versions of stub classes only: make the member `protected` or rename it.
 
 ### 2. Versioning model
 
@@ -109,7 +115,7 @@ For a domain served through `jardiscore/app` the caller selects the class versio
 X-Jardis-Version: v2
   → jardiscore/app  ResolveVersion          reads the header ONCE (src/Handler/Request/ResolveVersion.php)
   → request attribute  jardisVersion        'v2' — or '' (baseline) when the header is absent
-  → generated route (Api/{Domain}/routes.php) reads the attribute, passes it as $version to its facade door
+  → generated route class (Api/{Domain}/{BC}/{Name}Route.php) reads the attribute, passes it as $version to its facade door
   → {Agg}Read / {BC}Process / exposed Command method   ($version → every node and sub-process of the run)
   → envelope  meta.version = 'v2'
 ```
@@ -136,9 +142,9 @@ Comparison is exact and case-sensitive; a version has the form `^v[1-9][0-9]*$`.
 A neutral example: domain `MeterDevice`, BC `Counter`, a Process `CounterChange` with the node `ValidateNewValue`.
 
 1. **Declare the version** in the domain manifest: MCP `update_domain_manifest` with `versions: ["v2"]` (or UI *Stammdaten* → "Bekannte Versionen"). Format `v{N}`, no duplicates.
-2. **Author the variant** next to the baseline stub: run a versioned build once (`build` with `version: "v2"`) to get the fresh stub frame, then write its body as hand code (the Generator keeps that body and never deletes `v{N}/`):
+2. **Author the variant** next to the baseline stub: run a versioned build once (`build` with `version: "v2"`) to get the inheriting frame, then override the step that changes as hand code (the Generator keeps it and never deletes `v{N}/`):
    `{BC}/Process/CounterChange/Command/Handler/Action/v2/ValidateNewValue.php`, namespace `MeterDevice\Counter\Process\CounterChange\Command\Handler\Action\v2` (skeleton in §1). A Rule variant lives at `{BC}/Closure/v2/{Name}.php`, a Domain Service variant at `{BC}/Service/v2/{Name}.php`; a hermetic class has none.
-3. **Build** (`build` / `build_domain`). This rewrites `routes.php`, `versions.php` and the OpenAPI contract; V-VERSION-DRIFT is quiet once step 1 and 2 agree.
+3. **Build** (`build` / `build_domain`). This rewrites the route files, `versions.php` and the OpenAPI contract; V-VERSION-DRIFT is quiet once step 1 and 2 agree.
 4. **Call it:**
    `curl -H 'X-Jardis-Version: v2' -X POST …/counter/counterChange -d '{…}'` — the answer carries `"meta": {"version": "v2", …}`. The same call without the header runs the baseline and carries the empty baseline version; `-H 'X-Jardis-Version: v9'` (not declared) answers `400` with `request.versionUnknown`.
 

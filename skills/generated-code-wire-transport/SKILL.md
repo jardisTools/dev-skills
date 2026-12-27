@@ -15,14 +15,14 @@ This skill is an index; the detail lives in `reference/`, one leaf per topic. Re
 Two chains reach the transport layer — **read** and **process** — the BC facade's public surface exposes no general aggregate write accessor (a command door at stance `domain` or wider adds a narrow direct chain, the Rules-Layer exception below):
 
 ```
-new MyApp($kernel)                ← final Domain facade, holds the DomainKernel (DomainKernelInterface), one per request/run
+new MyApp($kernel)                ← Domain facade, holds the DomainKernel (DomainKernelInterface), one per request/run
     ↓ $app->counter()             ← BC facade (the public surface)
     ↓ ->counter()                 ← Aggregate READ facade `{Agg}Read` (hermetic, reached via $bc->{agg}())
     ↓ ->getCounterByIdentifier($dto)  ← DomainResponseInterface
 ```
 
 ```
-new MyApp($kernel)                ← final Domain facade, holds the DomainKernel (DomainKernelInterface), one per request/run
+new MyApp($kernel)                ← Domain facade, holds the DomainKernel (DomainKernelInterface), one per request/run
     ↓ $app->counter()             ← BC facade (the public surface)
     ↓ ->process()                 ← Process facade `{BC}Process` (hermetic, reached via $bc->process())
     ↓ ->createCounter($dto)       ← DomainResponseInterface
